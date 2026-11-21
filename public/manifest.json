@@ -1,0 +1,22 @@
+{
+  "name": "KOBUROU GAME — Explore Parakou",
+  "short_name": "KoburouGame",
+  "description": "Plateforme ludique de découverte, de culture et de compétition de Parakou",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FCFBF7",
+  "theme_color": "#064E3B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
