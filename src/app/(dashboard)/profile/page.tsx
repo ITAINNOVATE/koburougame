@@ -167,11 +167,11 @@ export default function ProfilePage() {
 
       {/* EN-TÊTE DU PROFIL & ÉDITION */}
       <Card className="border-koburou-green-900/15 shadow-lg overflow-hidden">
-        <div className="h-32 bg-gradient-to-r from-koburou-green-900 via-koburou-green-800 to-koburou-green-950 p-6 flex items-start justify-between text-white relative">
+        <div className="min-h-[124px] sm:h-32 bg-gradient-to-r from-koburou-green-900 via-koburou-green-800 to-koburou-green-950 p-4 sm:p-6 pb-14 sm:pb-6 flex flex-wrap items-start justify-between gap-2.5 text-white relative">
           <Badge variant="gold" size="sm" className="font-bold">
             Membre Explore Parakou
           </Badge>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {!isEditing ? (
               <Button
                 variant="outline"
@@ -180,7 +180,7 @@ export default function ProfilePage() {
                 className="bg-white/10 border-white/30 text-white hover:bg-white/20 text-xs"
                 leftIcon={<Edit3 className="h-3.5 w-3.5" />}
               >
-                Modifier le profil
+                Modifier
               </Button>
             ) : (
               <Button
@@ -199,32 +199,32 @@ export default function ProfilePage() {
               className="text-xs"
               leftIcon={<LogOut className="h-3.5 w-3.5" />}
             >
-              Déconnexion
+              Sortir
             </Button>
           </div>
         </div>
 
-        <CardContent className="relative pt-0 px-6 sm:px-8 pb-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-5 -mt-16 mb-6">
+        <CardContent className="relative pt-0 px-4 sm:px-8 pb-6 sm:pb-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-3.5 sm:gap-5 -mt-12 sm:-mt-16 mb-6">
             <div
               className={cn(
-                "w-24 h-24 rounded-3xl bg-gradient-to-br flex items-center justify-center text-5xl shadow-xl border-4 border-white select-none",
+                "w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br flex items-center justify-center text-4xl sm:text-5xl shadow-xl border-4 border-white select-none flex-shrink-0",
                 currentAvatar.bgColor
               )}
             >
               {currentAvatar.iconSvg}
             </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-koburou-green-950 font-display">
+            <div className="space-y-1 min-w-0 w-full">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-3xl font-extrabold text-koburou-green-950 font-display break-words">
                   {profile.username}
                 </h1>
                 <Badge variant="green" size="md">
                   {profile.level}
                 </Badge>
               </div>
-              <p className="text-xs text-gray-500 font-medium">
+              <p className="text-xs text-gray-500 font-medium break-all sm:break-normal">
                 {profile.email} • Inscrit le {new Date(profile.created_at).toLocaleDateString("fr-FR")}
               </p>
             </div>
@@ -269,7 +269,7 @@ export default function ProfilePage() {
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                   Changer d'Avatar Kobourou
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
                   {KOBUROU_AVATARS.map((av) => (
                     <div
                       key={av.id}

@@ -144,7 +144,7 @@ export default function ParakouMap({
   }, [selectedLocation]);
 
   return (
-    <div className="relative w-full h-[500px] sm:h-[600px] rounded-3xl overflow-hidden border-2 border-koburou-green-900/20 shadow-xl z-0">
+    <div className="relative w-full h-[380px] sm:h-[520px] lg:h-[600px] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-koburou-green-900/20 shadow-xl z-0">
       <div ref={mapContainerRef} className="w-full h-full" />
     </div>
   );

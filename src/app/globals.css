@@ -10,12 +10,17 @@
 }
 
 @layer base {
+  html {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     color: var(--foreground);
     background: var(--background);
     font-family: var(--font-sans);
-    min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -25,22 +30,50 @@
     font-weight: 700;
     letter-spacing: -0.02em;
   }
+
+  /* Évite le zoom automatique sur iOS Safari lors du focus sur un champ */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* Safe area PWA (iOS notch / Home Indicator & Android gesture bar) */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Masquer la barre de défilement sur les rubans horizontaux tactiles */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Motif subtil d'inspiration Bariba / Kobourou */
 .bg-koburou-pattern {
   background-color: #FCFBF7;
-  background-image: radial-gradient(#10B981 0.75px, transparent 0.75px), radial-gradient(#F59E0B 0.75px, #FCFBF7 0.75px);
+  background-image:
+    radial-gradient(rgba(16, 185, 129, 0.16) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(245, 158, 11, 0.16) 0.75px, #FCFBF7 0.75px);
   background-size: 30px 30px;
   background-position: 0 0, 15px 15px;
-  background-opacity: 0.15;
 }
 
 .bg-koburou-geometric {
   background-color: #064E3B;
-  background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 25%, transparent 25%), 
-                    linear-gradient(225deg, rgba(245, 158, 11, 0.08) 25%, transparent 25%), 
-                    linear-gradient(45deg, rgba(245, 158, 11, 0.08) 25%, transparent 25%), 
+  background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 25%, transparent 25%),
+                    linear-gradient(225deg, rgba(245, 158, 11, 0.08) 25%, transparent 25%),
+                    linear-gradient(45deg, rgba(245, 158, 11, 0.08) 25%, transparent 25%),
                     linear-gradient(315deg, rgba(245, 158, 11, 0.08) 25%, #064E3B 25%);
   background-position: 20px 0, 20px 0, 0 0, 0 0;
   background-size: 40px 40px;

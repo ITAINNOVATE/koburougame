@@ -37,7 +37,7 @@ export function DistrictLeaderboard({ districts }: DistrictLeaderboardProps) {
           return (
             <div
               key={d.district}
-              className="p-4 rounded-2xl border border-gray-200 bg-white hover:border-koburou-gold-400 transition-all shadow-xs space-y-2.5"
+              className="p-4 rounded-2xl border border-gray-200 bg-white hover:border-koburou-gold-400 transition-all shadow-sm space-y-2.5"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">

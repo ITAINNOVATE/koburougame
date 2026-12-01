@@ -163,10 +163,10 @@ export function LocationModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth="lg">
-      <div className="space-y-4 max-h-[80vh] overflow-y-auto pr-1">
+    <Modal isOpen={isOpen} onClose={onClose} title={location.name} maxWidth="lg">
+      <div className="space-y-4">
         {/* Photo réelle du lieu */}
-        <div className="relative h-48 sm:h-56 w-full rounded-2xl overflow-hidden shadow-md">
+        <div className="relative h-44 sm:h-56 w-full rounded-2xl overflow-hidden shadow-md">
           <Image
             src={location.image_url}
             alt={location.name}
@@ -174,15 +174,15 @@ export function LocationModal({
             className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-          <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
-            <div>
+          <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 text-white">
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-xs text-koburou-gold-300 font-semibold mb-1">
-                <MapPin className="h-3.5 w-3.5" />
-                <span>{location.districtName}</span>
+                <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
+                <span className="truncate">{location.districtName}</span>
               </div>
-              <h3 className="text-xl font-bold font-display leading-tight">{location.name}</h3>
+              <h3 className="text-lg sm:text-xl font-bold font-display leading-tight">{location.name}</h3>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-shrink-0">
               {isDiscovered ? (
                 <Badge variant="green" size="sm">
                   Découvert ✓
@@ -214,11 +214,11 @@ export function LocationModal({
           </div>
         )}
 
-        {/* Onglets d'action */}
-        <div className="flex items-center gap-1 border-b border-gray-100 pb-2 text-xs">
+        {/* Onglets d'action (Défilement tactile fluide sur mobile) */}
+        <div className="flex items-center gap-1.5 border-b border-gray-100 pb-2.5 text-xs overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab("details")}
-            className={`px-3 py-1.5 rounded-xl font-bold transition ${
+            className={`px-3 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0 ${
               activeTab === "details"
                 ? "bg-koburou-green-100 text-koburou-green-900"
                 : "text-gray-500 hover:text-gray-900"
@@ -230,7 +230,7 @@ export function LocationModal({
             <>
               <button
                 onClick={() => setActiveTab("gps")}
-                className={`px-3 py-1.5 rounded-xl font-bold transition ${
+                className={`px-3 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0 ${
                   activeTab === "gps"
                     ? "bg-koburou-green-100 text-koburou-green-900"
                     : "text-gray-500 hover:text-gray-900"
@@ -240,17 +240,17 @@ export function LocationModal({
               </button>
               <button
                 onClick={() => setActiveTab("riddle")}
-                className={`px-3 py-1.5 rounded-xl font-bold transition ${
+                className={`px-3 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0 ${
                   activeTab === "riddle"
                     ? "bg-koburou-green-100 text-koburou-green-900"
                     : "text-gray-500 hover:text-gray-900"
                 }`}
               >
-                Énigme de Terrain
+                Énigme
               </button>
               <button
                 onClick={() => setActiveTab("qr")}
-                className={`px-3 py-1.5 rounded-xl font-bold transition ${
+                className={`px-3 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0 ${
                   activeTab === "qr"
                     ? "bg-koburou-green-100 text-koburou-green-900"
                     : "text-gray-500 hover:text-gray-900"

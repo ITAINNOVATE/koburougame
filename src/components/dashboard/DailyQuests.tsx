@@ -135,7 +135,7 @@ export function DailyQuests() {
                     <h4 className="text-xs sm:text-sm font-bold text-koburou-green-950">
                       {quest.title}
                     </h4>
-                    <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-koburou-green-100 text-koburou-green-800">
+                    <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-koburou-green-100 text-koburou-green-800 whitespace-nowrap">
                       +{quest.xpReward} XP
                     </span>
                   </div>

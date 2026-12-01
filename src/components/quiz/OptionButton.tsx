@@ -53,20 +53,20 @@ export function OptionButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "w-full text-left p-4 rounded-2xl border-2 transition-all duration-200 flex items-center justify-between gap-3 text-sm font-semibold select-none cursor-pointer disabled:cursor-default",
+        "w-full text-left p-3.5 sm:p-4 min-h-[54px] rounded-2xl border-2 transition-all duration-200 flex items-center justify-between gap-3 text-sm font-semibold select-none cursor-pointer disabled:cursor-default touch-manipulation active:scale-[0.99]",
         containerStyles
       )}
     >
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
         <span
           className={cn(
-            "w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 transition-colors shadow-xs",
+            "w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 transition-colors shadow-sm",
             letterStyles
           )}
         >
           {letter}
         </span>
-        <span className="leading-snug text-xs sm:text-sm font-medium">{text}</span>
+        <span className="leading-snug text-sm font-medium break-words">{text}</span>
       </div>
 
       {showResult && (

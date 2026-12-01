@@ -93,56 +93,56 @@ export default function LeaderboardPage() {
       </div>
 
       {/* SÉLECTEUR D'ONGLETS & PÉRIODES */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-gray-200 pb-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 border-b border-gray-200 pb-4">
         {/* Onglets principaux */}
-        <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-koburou-sand-100 border border-koburou-sand-300 w-full sm:w-auto">
+        <div className="flex items-center gap-1 sm:gap-2 p-1.5 rounded-2xl bg-koburou-sand-100 border border-koburou-sand-300 w-full sm:w-auto">
           <button
             onClick={() => setActiveTab("individual")}
             className={cn(
-              "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all",
+              "flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap",
               activeTab === "individual"
                 ? "bg-white text-koburou-green-950 shadow-sm"
                 : "text-gray-600 hover:text-koburou-green-900"
             )}
           >
-            <Users className="h-4 w-4" />
+            <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
             <span>Joueurs</span>
           </button>
 
           <button
             onClick={() => setActiveTab("district")}
             className={cn(
-              "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all",
+              "flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap",
               activeTab === "district"
                 ? "bg-white text-koburou-green-950 shadow-sm"
                 : "text-gray-600 hover:text-koburou-green-900"
             )}
           >
-            <MapPin className="h-4 w-4 text-koburou-green-700" />
+            <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-koburou-green-700 flex-shrink-0" />
             <span>Quartiers</span>
           </button>
 
           <button
             onClick={() => setActiveTab("school")}
             className={cn(
-              "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all",
+              "flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap",
               activeTab === "school"
                 ? "bg-white text-koburou-green-950 shadow-sm"
                 : "text-gray-600 hover:text-koburou-green-900"
             )}
           >
-            <School className="h-4 w-4 text-blue-700" />
-            <span>Établissements</span>
+            <School className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-700 flex-shrink-0" />
+            <span>Écoles</span>
           </button>
         </div>
 
         {/* Périodes de classement */}
-        <div className="flex items-center gap-1.5 text-xs">
+        <div className="flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
           {(["all", "month", "week", "day"] as const).map((p) => {
             const labels = {
               all: "Général",
               month: "Ce mois",
-              week: "Cette semaine",
+              week: "Semaine",
               day: "Aujourd'hui",
             };
             return (
@@ -150,9 +150,9 @@ export default function LeaderboardPage() {
                 key={p}
                 onClick={() => setPeriod(p)}
                 className={cn(
-                  "px-3 py-1.5 rounded-xl font-bold transition-colors",
+                  "px-3 py-2 rounded-xl font-bold transition-colors whitespace-nowrap flex-shrink-0",
                   period === p
-                    ? "bg-koburou-green-800 text-white shadow-xs"
+                    ? "bg-koburou-green-800 text-white shadow-sm"
                     : "bg-koburou-sand-100 text-gray-600 hover:bg-koburou-sand-200"
                 )}
               >

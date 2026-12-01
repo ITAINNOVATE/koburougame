@@ -85,56 +85,56 @@ export function DuelArena({ duel, currentUserId, onAnswerSubmit }: DuelArenaProp
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      {/* TABLEAU DES SCORES FACE-À-FACE */}
-      <div className="rounded-3xl bg-koburou-dark-950 text-white p-4 sm:p-6 shadow-xl border border-gray-800 flex items-center justify-between gap-4">
+      {/* TABLEAU DES SCORES FACE-À-FACE (Responsive Mobile 360px+) */}
+      <div className="rounded-3xl bg-koburou-dark-950 text-white p-3.5 sm:p-6 shadow-xl border border-gray-800 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
         {/* Vous */}
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-koburou-green-600 to-koburou-green-900 flex items-center justify-center text-2xl shadow-sm border border-emerald-400">
+        <div className="flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-3 min-w-0 text-center sm:text-left">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-koburou-green-600 to-koburou-green-900 flex items-center justify-center text-xl sm:text-2xl shadow-sm border border-emerald-400 flex-shrink-0">
             {myAvatar.iconSvg}
           </div>
-          <div>
-            <div className="font-bold text-xs sm:text-sm text-white flex items-center gap-1.5">
-              <span>{me?.username}</span>
-              <span className="text-[10px] px-1 rounded bg-koburou-gold-400 text-koburou-dark-900 font-extrabold">
+          <div className="min-w-0 w-full">
+            <div className="font-bold text-xs sm:text-sm text-white flex items-center justify-center sm:justify-start gap-1">
+              <span className="truncate max-w-[90px] sm:max-w-[130px]">{me?.username}</span>
+              <span className="hidden sm:inline text-[10px] px-1 rounded bg-koburou-gold-400 text-koburou-dark-900 font-extrabold flex-shrink-0">
                 Vous
               </span>
             </div>
-            <div className="text-[10px] text-emerald-300 font-semibold">
+            <div className="text-[10px] text-emerald-300 font-semibold truncate">
               #{me?.district}
             </div>
-            <div className="text-lg font-black text-koburou-gold-400 font-sans mt-0.5">
+            <div className="text-sm sm:text-lg font-black text-koburou-gold-400 font-sans mt-0.5 whitespace-nowrap">
               {formatXP(me?.score || 0)} pts
             </div>
           </div>
         </div>
 
         {/* Écart & Chronomètre */}
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center flex-shrink-0 px-1">
           <CircularTimer
             timeLeft={timeLeft}
             totalTime={15}
-            size={52}
+            size={48}
             strokeWidth={5}
           />
-          <span className="text-[10px] uppercase font-bold text-gray-400 mt-1">
-            Question {duel.currentQuestionIndex + 1}/{duel.totalQuestions}
+          <span className="text-[10px] uppercase font-bold text-gray-400 mt-1 whitespace-nowrap">
+            Q{duel.currentQuestionIndex + 1}/{duel.totalQuestions}
           </span>
         </div>
 
         {/* Adversaire */}
-        <div className="flex items-center gap-3 text-right">
-          <div>
-            <div className="font-bold text-xs sm:text-sm text-white">
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-1.5 sm:gap-3 min-w-0 text-center sm:text-right">
+          <div className="min-w-0 w-full">
+            <div className="font-bold text-xs sm:text-sm text-white truncate max-w-[100px] sm:max-w-[140px] mx-auto sm:ml-auto sm:mr-0">
               {opp?.username || "Adversaire"}
             </div>
-            <div className="text-[10px] text-amber-300 font-semibold">
+            <div className="text-[10px] text-amber-300 font-semibold truncate">
               #{opp?.district || "Parakou"}
             </div>
-            <div className="text-lg font-black text-koburou-gold-400 font-sans mt-0.5">
+            <div className="text-sm sm:text-lg font-black text-koburou-gold-400 font-sans mt-0.5 whitespace-nowrap">
               {formatXP(opp?.score || 0)} pts
             </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-600 to-red-800 flex items-center justify-center text-2xl shadow-sm border border-amber-400">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-600 to-red-800 flex items-center justify-center text-xl sm:text-2xl shadow-sm border border-amber-400 flex-shrink-0">
             {oppAvatar.iconSvg}
           </div>
         </div>

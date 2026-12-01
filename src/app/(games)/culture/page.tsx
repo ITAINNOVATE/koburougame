@@ -56,13 +56,13 @@ export default function CulturePage() {
       </div>
 
       {/* SÉLECTEUR D'ONGLETS */}
-      <div className="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto text-xs">
+      <div className="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar text-xs">
         <button
           onClick={() => setActiveTab("all")}
           className={cn(
-            "px-4 py-2 rounded-xl font-bold transition whitespace-nowrap",
+            "px-4 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0",
             activeTab === "all"
-              ? "bg-koburou-green-800 text-white shadow-xs"
+              ? "bg-koburou-green-800 text-white shadow-sm"
               : "bg-koburou-sand-100 text-gray-600 hover:bg-koburou-sand-200"
           )}
         >
@@ -72,9 +72,9 @@ export default function CulturePage() {
         <button
           onClick={() => setActiveTab("gastronomie")}
           className={cn(
-            "flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition whitespace-nowrap",
+            "flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0",
             activeTab === "gastronomie"
-              ? "bg-amber-600 text-white shadow-xs"
+              ? "bg-amber-600 text-white shadow-sm"
               : "bg-koburou-sand-100 text-gray-600 hover:bg-koburou-sand-200"
           )}
         >
@@ -85,9 +85,9 @@ export default function CulturePage() {
         <button
           onClick={() => setActiveTab("langues")}
           className={cn(
-            "flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition whitespace-nowrap",
+            "flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0",
             activeTab === "langues"
-              ? "bg-indigo-700 text-white shadow-xs"
+              ? "bg-indigo-700 text-white shadow-sm"
               : "bg-koburou-sand-100 text-gray-600 hover:bg-koburou-sand-200"
           )}
         >
@@ -98,9 +98,9 @@ export default function CulturePage() {
         <button
           onClick={() => setActiveTab("traditions")}
           className={cn(
-            "flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition whitespace-nowrap",
+            "flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0",
             activeTab === "traditions"
-              ? "bg-rose-700 text-white shadow-xs"
+              ? "bg-rose-700 text-white shadow-sm"
               : "bg-koburou-sand-100 text-gray-600 hover:bg-koburou-sand-200"
           )}
         >
@@ -111,9 +111,9 @@ export default function CulturePage() {
         <button
           onClick={() => setActiveTab("artisanat")}
           className={cn(
-            "flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition whitespace-nowrap",
+            "flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0",
             activeTab === "artisanat"
-              ? "bg-teal-700 text-white shadow-xs"
+              ? "bg-teal-700 text-white shadow-sm"
               : "bg-koburou-sand-100 text-gray-600 hover:bg-koburou-sand-200"
           )}
         >
@@ -142,7 +142,7 @@ export default function CulturePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredLexicon.map((word, idx) => (
-              <Card key={idx} className="border-indigo-100 hover:border-indigo-300 transition shadow-xs">
+              <Card key={idx} className="border-indigo-100 hover:border-indigo-300 transition shadow-sm">
                 <CardContent className="p-4 space-y-2">
                   <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                     <span className="font-bold text-sm text-koburou-green-950">

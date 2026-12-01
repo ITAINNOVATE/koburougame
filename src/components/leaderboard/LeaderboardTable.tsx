@@ -63,17 +63,17 @@ export function LeaderboardTable({ ranks, currentUserId }: LeaderboardTableProps
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          "w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 shadow-xs",
+                          "w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 shadow-sm",
                           avatar.bgColor
                         )}
                       >
                         {avatar.iconSvg}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="font-bold text-koburou-green-950 flex items-center gap-1.5">
-                          <span>{player.username}</span>
+                          <span className="truncate max-w-[125px] sm:max-w-none">{player.username}</span>
                           {isCurrentUser && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-koburou-gold-400 text-koburou-dark-900 font-bold">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-koburou-gold-400 text-koburou-dark-900 font-bold flex-shrink-0">
                               Vous
                             </span>
                           )}

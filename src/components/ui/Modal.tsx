@@ -38,48 +38,59 @@ export function Modal({
   if (!isOpen) return null;
 
   const maxWidthStyles = {
-    sm: "max-w-sm",
-    md: "max-w-md",
-    lg: "max-w-lg",
-    xl: "max-w-xl",
+    sm: "sm:max-w-sm",
+    md: "sm:max-w-md",
+    lg: "sm:max-w-lg",
+    xl: "sm:max-w-xl",
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+    >
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-koburou-dark-950/70 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog Box */}
+      {/* Modal Dialog Box (Bottom-sheet sur mobile, centré sur desktop) */}
       <div
         className={cn(
-          "relative w-full rounded-3xl bg-white p-6 shadow-2xl transition-all border border-koburou-green-900/10 z-10 animate-in fade-in zoom-in-95 duration-200",
+          "relative w-full max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl transition-all border border-koburou-green-900/10 z-10 pb-safe",
           maxWidthStyles[maxWidth]
         )}
       >
-        <div className="flex items-start justify-between pb-4 border-b border-gray-100">
-          <div>
+        {/* Poignée visuelle mobile */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 flex-shrink-0">
+          <div className="w-10 h-1.5 rounded-full bg-gray-300" />
+        </div>
+
+        {/* En-tête fixe */}
+        <div className="flex items-start justify-between gap-3 px-5 sm:px-6 pt-3 sm:pt-5 pb-3 border-b border-gray-100 flex-shrink-0">
+          <div className="min-w-0">
             {title && (
-              <h3 className="text-xl font-bold text-koburou-green-900 font-display">
+              <h3 className="text-lg sm:text-xl font-bold text-koburou-green-900 font-display leading-tight">
                 {title}
               </h3>
             )}
             {description && (
-              <p className="mt-1 text-sm text-gray-500">{description}</p>
+              <p className="mt-1 text-xs sm:text-sm text-gray-500">{description}</p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition"
+            className="h-9 w-9 flex-shrink-0 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-800 active:bg-gray-200 transition touch-manipulation"
             aria-label="Fermer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-4">{children}</div>
+        {/* Contenu défilable */}
+        <div className="px-5 sm:px-6 py-4 overflow-y-auto flex-1">{children}</div>
       </div>
     </div>
   );

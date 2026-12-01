@@ -177,16 +177,16 @@ export default function DashboardPage() {
           <span className="text-xs text-gray-500">Expérience certifiée Explore Parakou</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {quickModes.map((mode) => {
             const Icon = mode.icon;
             return (
               <Link key={mode.title} href={mode.href} className="group">
                 <div
-                  className={`p-4 rounded-2xl border transition-all h-full flex flex-col justify-between hover:shadow-md hover:-translate-y-0.5 ${mode.color}`}
+                  className={`p-3.5 sm:p-4 rounded-2xl border transition-all h-full flex flex-col justify-between hover:shadow-md hover:-translate-y-0.5 ${mode.color}`}
                 >
                   <div className="space-y-2">
-                    <div className="p-2.5 rounded-xl bg-white/80 w-fit shadow-xs">
+                    <div className="p-2.5 rounded-xl bg-white/80 w-fit shadow-sm">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="font-bold text-sm text-koburou-green-950">

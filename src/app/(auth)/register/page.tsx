@@ -134,7 +134,7 @@ export default function RegisterPage() {
                         className={cn(
                           "cursor-pointer p-3 rounded-2xl border-2 transition-all flex flex-col items-center text-center select-none",
                           isSelected
-                            ? "border-koburou-gold-500 bg-koburou-gold-50/50 shadow-md scale-102"
+                            ? "border-koburou-gold-500 bg-koburou-gold-50/50 shadow-md scale-[1.02]"
                             : "border-gray-200 hover:border-koburou-green-300 bg-white"
                         )}
                       >

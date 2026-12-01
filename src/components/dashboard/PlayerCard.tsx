@@ -38,30 +38,30 @@ export function PlayerCard({ profile }: PlayerCardProps) {
     : 100;
 
   return (
-    <div className="rounded-3xl bg-gradient-to-br from-koburou-green-900 via-koburou-green-800 to-koburou-green-950 text-white p-6 sm:p-8 shadow-xl border border-koburou-green-700/40 relative overflow-hidden">
+    <div className="rounded-3xl bg-gradient-to-br from-koburou-green-900 via-koburou-green-800 to-koburou-green-950 text-white p-5 sm:p-8 shadow-xl border border-koburou-green-700/40 relative overflow-hidden">
       {/* Halo lumineux de fond */}
       <div className="absolute top-0 right-0 w-72 h-72 rounded-full bg-koburou-gold-500/15 blur-3xl pointer-events-none" />
 
-      <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
         {/* Avatar + Infos principales */}
-        <div className="flex items-center gap-5">
-          <div className="relative group">
+        <div className="flex items-start sm:items-center gap-3.5 sm:gap-5 w-full md:w-auto min-w-0">
+          <div className="relative group flex-shrink-0">
             <div
               className={cn(
-                "w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br flex items-center justify-center text-4xl sm:text-5xl shadow-lg border-2 border-koburou-gold-400 select-none",
+                "w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br flex items-center justify-center text-3xl sm:text-5xl shadow-lg border-2 border-koburou-gold-400 select-none",
                 avatar.bgColor
               )}
             >
               {avatar.iconSvg}
             </div>
-            <div className="absolute -bottom-2 -right-2 bg-koburou-gold-500 text-koburou-dark-900 font-extrabold text-[11px] px-2 py-0.5 rounded-full shadow-md font-sans">
+            <div className="absolute -bottom-2 -right-2 bg-koburou-gold-500 text-koburou-dark-900 font-extrabold text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full shadow-md font-sans">
               Niv. {currentLevel.levelNumber}
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-white">
+          <div className="space-y-1.5 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h2 className="text-lg sm:text-2xl font-bold font-display tracking-tight text-white truncate max-w-full">
                 {profile.username}
               </h2>
               <Badge variant="gold" size="sm">
@@ -78,24 +78,24 @@ export function PlayerCard({ profile }: PlayerCardProps) {
               {avatar.name} • {avatar.title}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs text-gray-300 pt-1">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs text-gray-300 pt-1">
               {profile.district && (
-                <span className="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg">
-                  <MapPin className="h-3.5 w-3.5 text-koburou-gold-400" />
+                <span className="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-lg">
+                  <MapPin className="h-3.5 w-3.5 text-koburou-gold-400 flex-shrink-0" />
                   <span>#{profile.district}</span>
                 </span>
               )}
 
               {profile.school_or_org && (
-                <span className="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg">
-                  <School className="h-3.5 w-3.5 text-emerald-300" />
-                  <span className="truncate max-w-[160px]">{profile.school_or_org}</span>
+                <span className="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-lg max-w-full">
+                  <School className="h-3.5 w-3.5 text-emerald-300 flex-shrink-0" />
+                  <span className="truncate max-w-[140px] sm:max-w-[180px]">{profile.school_or_org}</span>
                 </span>
               )}
 
-              <span className="flex items-center gap-1 bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-lg font-bold">
-                <Flame className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
-                <span>{profile.streak_days} jours de suite</span>
+              <span className="flex items-center gap-1 bg-amber-500/20 text-amber-300 px-2 py-1 rounded-lg font-bold">
+                <Flame className="h-3.5 w-3.5 text-amber-400 fill-amber-400 flex-shrink-0" />
+                <span>{profile.streak_days}j de suite</span>
               </span>
             </div>
           </div>

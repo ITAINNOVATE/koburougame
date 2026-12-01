@@ -132,7 +132,7 @@ export default function MysteryPhotoPage() {
           </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/20 text-center sm:text-right flex-shrink-0">
+        <div className="w-full sm:w-auto bg-white/10 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/20 flex sm:block items-center justify-between sm:text-right flex-shrink-0">
           <div className="text-[11px] text-teal-200 uppercase font-bold tracking-wider">
             Points en jeu
           </div>
@@ -143,9 +143,9 @@ export default function MysteryPhotoPage() {
       </div>
 
       {/* ZONE CENTRALE : PHOTO FLOUÉE AVEC TUILES RECOVRANTES */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-start">
         {/* Cadre de l'image mystère */}
-        <div className="space-y-3">
+        <div className="space-y-3 max-w-md mx-auto w-full md:max-w-none">
           <div className="relative w-full aspect-square rounded-3xl overflow-hidden border-4 border-koburou-green-900/20 shadow-2xl bg-black">
             {/* Image réelle de Parakou */}
             <Image
@@ -164,10 +164,10 @@ export default function MysteryPhotoPage() {
                     key={i}
                     onClick={() => !isUnveiled && handleUnveilTile()}
                     className={cn(
-                      "transition-all duration-500 border border-white/20 flex items-center justify-center font-bold text-xs select-none",
+                      "transition-all duration-500 border border-white/20 flex items-center justify-center font-bold text-xs select-none touch-manipulation",
                       isUnveiled
                         ? "bg-transparent opacity-0 pointer-events-none"
-                        : "bg-koburou-green-900/95 text-koburou-gold-300 hover:bg-koburou-green-800 cursor-pointer shadow-inner backdrop-blur-sm"
+                        : "bg-koburou-green-900/95 text-koburou-gold-300 hover:bg-koburou-green-800 active:bg-koburou-green-700 cursor-pointer shadow-inner backdrop-blur-sm"
                     )}
                   >
                     {!isUnveiled && <Eye className="h-4 w-4 opacity-40" />}
@@ -177,7 +177,7 @@ export default function MysteryPhotoPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-gray-500 px-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 px-1">
             <span>
               Tuiles dévoilées : <strong>{unveiledTiles.length}/{totalTiles}</strong>
             </span>
@@ -189,7 +189,7 @@ export default function MysteryPhotoPage() {
                 className="text-xs font-bold gap-1"
                 leftIcon={<Eye className="h-3.5 w-3.5" />}
               >
-                Dévoiler une tuile (-10 pts)
+                Dévoiler (-10 pts)
               </Button>
             )}
           </div>
