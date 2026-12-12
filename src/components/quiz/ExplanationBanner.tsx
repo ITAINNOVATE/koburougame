@@ -1,12 +1,14 @@
 "use client";
 
 import React from "react";
-import { Sparkles, CheckCircle, AlertTriangle, BookOpen } from "lucide-react";
+import { Sparkles, CheckCircle, AlertTriangle, BookOpen, FileText, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 interface ExplanationBannerProps {
   isCorrect: boolean;
   explanation: string;
+  sourceReference?: string;
+  resourceUrl?: string;
   pointsEarned: number;
   speedBonus: number;
   onNext: () => void;
@@ -16,6 +18,8 @@ interface ExplanationBannerProps {
 export function ExplanationBanner({
   isCorrect,
   explanation,
+  sourceReference,
+  resourceUrl,
   pointsEarned,
   speedBonus,
   onNext,
@@ -61,7 +65,26 @@ export function ExplanationBanner({
 
       <div className="text-xs sm:text-sm text-gray-800 leading-relaxed flex items-start gap-2.5">
         <BookOpen className="h-4 w-4 text-koburou-green-700 flex-shrink-0 mt-0.5" />
-        <p>{explanation}</p>
+        <div className="space-y-2">
+          <p>{explanation}</p>
+          {sourceReference && (
+            <div className="inline-flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-koburou-green-900 bg-white/80 border border-koburou-green-900/15 px-2.5 py-1 rounded-lg">
+              <FileText className="h-3.5 w-3.5 text-koburou-gold-600 flex-shrink-0" />
+              <span>Source : {sourceReference}</span>
+              {resourceUrl && (
+                <a
+                  href={resourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-0.5 text-koburou-green-700 underline hover:text-koburou-green-900 ml-1"
+                >
+                  <span>Consulter</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="pt-2 flex justify-end">

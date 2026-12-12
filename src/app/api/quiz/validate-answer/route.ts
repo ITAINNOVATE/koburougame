@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { QUESTIONS_DATABASE } from "@/lib/quiz/questions-data";
+import { getAllAdminQuestions } from "@/lib/admin/admin-store";
+import { getResourceById } from "@/lib/admin/resources-store";
 
 export async function POST(request: Request) {
   try {
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const question = QUESTIONS_DATABASE.find((q) => q.id === questionId);
+    const question = getAllAdminQuestions().find((q) => q.id === questionId);
 
     if (!question) {
       return NextResponse.json(
@@ -40,15 +41,19 @@ export async function POST(request: Request) {
       }
     }
 
+    const linkedResource = question.resourceId ? getResourceById(question.resourceId) : undefined;
+
     return NextResponse.json({
       isCorrect,
       correctOptionId: correctOption?.id,
       correctOptionText: correctOption?.text,
       explanation: question.explanation,
+      sourceReference: question.sourceReference || linkedResource?.title,
+      resourceUrl: linkedResource?.fileUrl || linkedResource?.externalUrl,
       pointsEarned,
       speedBonus,
     });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
       { error: "Erreur serveur lors de la validation." },
       { status: 500 }

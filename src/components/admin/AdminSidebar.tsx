@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import {
   LayoutDashboard,
   HelpCircle,
+  FolderOpen,
   MapPin,
   AlertTriangle,
   ArrowLeft,
@@ -40,6 +41,7 @@ export function AdminSidebar() {
   const links = [
     { href: "/admin", label: "Vue d'ensemble", icon: LayoutDashboard },
     { href: "/admin/questions", label: "Banque de Questions", icon: HelpCircle },
+    { href: "/admin/resources", label: "Documents & Ressources", icon: FolderOpen },
     { href: "/admin/locations", label: "Lieux & Missions", icon: MapPin },
     { href: "/admin/reports", label: "Signalements", icon: AlertTriangle },
   ];

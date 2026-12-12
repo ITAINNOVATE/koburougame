@@ -13,6 +13,9 @@ export interface ServerQuestion {
   explanation: string;
   timeLimitSeconds: number;
   basePoints: number;
+  resourceId?: string;
+  sourceReference?: string;
+  mediaUrl?: string;
 }
 
 export const QUIZ_CATEGORIES: QuizCategory[] = [

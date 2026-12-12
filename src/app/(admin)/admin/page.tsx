@@ -6,24 +6,21 @@ import { StatCard } from "@/components/admin/StatCard";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { formatXP } from "@/lib/utils";
-import { 
-  Users, 
-  Target, 
-  HelpCircle, 
-  MapPin, 
-  AlertTriangle, 
-  Sparkles, 
-  ArrowRight, 
-  Plus, 
+import {
+  Users,
+  HelpCircle,
+  MapPin,
+  AlertTriangle,
+  ArrowRight,
+  Plus,
   ShieldCheck,
   Activity,
-  Flame
+  FolderOpen,
+  Upload,
 } from "lucide-react";
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function loadStats() {
@@ -33,8 +30,6 @@ export default function AdminDashboardPage() {
         setStats(data);
       } catch (err) {
         console.error("Erreur stats:", err);
-      } finally {
-        setIsLoading(false);
       }
     }
     loadStats();
@@ -45,7 +40,7 @@ export default function AdminDashboardPage() {
       {/* EN-TÊTE DU DASHBOARD */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
             <Badge variant="gold" size="sm">
               Explore Parakou • Back-Office
             </Badge>
@@ -58,19 +53,29 @@ export default function AdminDashboardPage() {
             Tableau de Bord Administrateur
           </h1>
           <p className="text-xs sm:text-sm text-gray-500">
-            Suivi des joueurs, parties, banque de questions et modération culturelle.
+            Suivi des joueurs, banque de questions, documents sources et modération culturelle.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <Link href="/admin/questions">
-            <Button variant="gold" size="sm" className="font-bold text-xs" leftIcon={<Plus className="h-4 w-4" />}>
-              Nouvelle Question
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <Link href="/admin/resources" className="flex-1 sm:flex-none">
+            <Button
+              variant="gold"
+              size="sm"
+              className="font-bold text-xs w-full"
+              leftIcon={<Upload className="h-4 w-4" />}
+            >
+              Ajouter un Document
             </Button>
           </Link>
-          <Link href="/admin/locations">
-            <Button variant="primary" size="sm" className="font-bold text-xs" leftIcon={<MapPin className="h-4 w-4" />}>
-              Nouveau Lieu GPS
+          <Link href="/admin/questions" className="flex-1 sm:flex-none">
+            <Button
+              variant="primary"
+              size="sm"
+              className="font-bold text-xs w-full"
+              leftIcon={<Plus className="h-4 w-4" />}
+            >
+              Nouvelle Question
             </Button>
           </Link>
         </div>
@@ -80,7 +85,7 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Joueurs Enregistrés"
-          value={stats?.playersCount || "184"}
+          value={stats?.playersCount ?? "184"}
           description="Comptes joueurs vérifiés"
           icon={Users}
           trend="+18% ce mois"
@@ -88,25 +93,25 @@ export default function AdminDashboardPage() {
         />
 
         <StatCard
-          title="Parties Jouées"
-          value={stats?.gamesCount || "528"}
-          description="Sessions de quiz & explorations"
-          icon={Target}
-          trend="+42 aujourd'hui"
-          colorClass="text-amber-700 bg-amber-100"
-        />
-
-        <StatCard
           title="Banque de Questions"
-          value={stats?.questionsCount || "17"}
+          value={stats?.questionsCount ?? "17"}
           description="Sur 5 catégories officielles"
           icon={HelpCircle}
           colorClass="text-blue-700 bg-blue-100"
         />
 
         <StatCard
+          title="Documents & Ressources"
+          value={stats?.resourcesCount ?? "4"}
+          description="PDF, photos, audio et fiches sources"
+          icon={FolderOpen}
+          trend={`${stats?.validatedResourcesCount ?? 4} validés`}
+          colorClass="text-amber-700 bg-amber-100"
+        />
+
+        <StatCard
           title="Signalements Joueurs"
-          value={stats?.pendingReportsCount || "2"}
+          value={stats?.pendingReportsCount ?? "2"}
           description="À traiter en modération"
           icon={AlertTriangle}
           colorClass="text-rose-700 bg-rose-100"
@@ -120,12 +125,31 @@ export default function AdminDashboardPage() {
           <CardHeader>
             <CardTitle className="text-base">Gestion des Modules Kobourou Game</CardTitle>
             <CardDescription className="text-xs">
-              Accès rapide aux outils d'administration et aux contenus validés.
+              Accès rapide aux outils éditoriaux, documents sources et contenus validés.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-            <Link href="/admin/questions" className="p-4 rounded-2xl border border-gray-200 hover:border-koburou-green-400 hover:bg-koburou-sand-50 transition group">
+            <Link
+              href="/admin/resources"
+              className="p-4 rounded-2xl border border-koburou-gold-300 bg-koburou-gold-50/40 hover:border-koburou-gold-500 transition group"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2.5 rounded-xl bg-amber-100 text-amber-800">
+                  <FolderOpen className="h-5 w-5" />
+                </div>
+                <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-amber-800 group-hover:translate-x-1 transition" />
+              </div>
+              <h4 className="font-bold text-sm text-koburou-green-950">Documents & Ressources</h4>
+              <p className="text-xs text-gray-600 mt-0.5">
+                Uploader PDF, guides historiques, photos, audios et fiches sources pour vos quiz.
+              </p>
+            </Link>
+
+            <Link
+              href="/admin/questions"
+              className="p-4 rounded-2xl border border-gray-200 hover:border-koburou-green-400 hover:bg-koburou-sand-50 transition group"
+            >
               <div className="flex items-center justify-between mb-2">
                 <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-800">
                   <HelpCircle className="h-5 w-5" />
@@ -134,16 +158,19 @@ export default function AdminDashboardPage() {
               </div>
               <h4 className="font-bold text-sm text-koburou-green-950">Banque de Questions</h4>
               <p className="text-xs text-gray-500 mt-0.5">
-                Gérer les questions, options et explications de chaque catégorie.
+                Créer, éditer, importer en masse (CSV/JSON) et lier aux documents sources.
               </p>
             </Link>
 
-            <Link href="/admin/locations" className="p-4 rounded-2xl border border-gray-200 hover:border-amber-400 hover:bg-koburou-sand-50 transition group">
+            <Link
+              href="/admin/locations"
+              className="p-4 rounded-2xl border border-gray-200 hover:border-amber-400 hover:bg-koburou-sand-50 transition group"
+            >
               <div className="flex items-center justify-between mb-2">
-                <div className="p-2.5 rounded-xl bg-amber-100 text-amber-800">
+                <div className="p-2.5 rounded-xl bg-orange-100 text-orange-800">
                   <MapPin className="h-5 w-5" />
                 </div>
-                <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-amber-800 group-hover:translate-x-1 transition" />
+                <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-orange-800 group-hover:translate-x-1 transition" />
               </div>
               <h4 className="font-bold text-sm text-koburou-green-950">Lieux & Missions GPS</h4>
               <p className="text-xs text-gray-500 mt-0.5">
@@ -151,7 +178,10 @@ export default function AdminDashboardPage() {
               </p>
             </Link>
 
-            <Link href="/admin/reports" className="p-4 rounded-2xl border border-gray-200 hover:border-rose-400 hover:bg-koburou-sand-50 transition group">
+            <Link
+              href="/admin/reports"
+              className="p-4 rounded-2xl border border-gray-200 hover:border-rose-400 hover:bg-koburou-sand-50 transition group"
+            >
               <div className="flex items-center justify-between mb-2">
                 <div className="p-2.5 rounded-xl bg-rose-100 text-rose-800">
                   <AlertTriangle className="h-5 w-5" />
@@ -164,17 +194,22 @@ export default function AdminDashboardPage() {
               </p>
             </Link>
 
-            <Link href="/leaderboard" className="p-4 rounded-2xl border border-gray-200 hover:border-blue-400 hover:bg-koburou-sand-50 transition group">
-              <div className="flex items-center justify-between mb-2">
+            <Link
+              href="/leaderboard"
+              className="sm:col-span-2 p-4 rounded-2xl border border-gray-200 hover:border-blue-400 hover:bg-koburou-sand-50 transition group flex items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-xl bg-blue-100 text-blue-800">
                   <Activity className="h-5 w-5" />
                 </div>
-                <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-blue-800 group-hover:translate-x-1 transition" />
+                <div>
+                  <h4 className="font-bold text-sm text-koburou-green-950">Auditer les Classements</h4>
+                  <p className="text-xs text-gray-500">
+                    Vérifier les scores des quartiers, établissements et meilleurs joueurs.
+                  </p>
+                </div>
               </div>
-              <h4 className="font-bold text-sm text-koburou-green-950">Auditer les Classements</h4>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Vérifier les scores des quartiers et des meilleurs joueurs.
-              </p>
+              <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-blue-800 group-hover:translate-x-1 transition flex-shrink-0" />
             </Link>
           </CardContent>
         </Card>
@@ -193,13 +228,16 @@ export default function AdminDashboardPage() {
 
           <CardContent className="space-y-3 text-xs text-gray-200 leading-relaxed pt-1">
             <p>
+              • <strong>Sources traçables :</strong> Chaque document ajouté dans la bibliothèque peut être rattaché aux questions qu&apos;il justifie.
+            </p>
+            <p>
               • <strong>Fidélité historique :</strong> Toutes les questions relatives aux rois Akpaki et aux traditions du Borgou sont validées par des contributeurs locaux.
             </p>
             <p>
               • <strong>Zéro photo générique :</strong> Les fiches de monuments doivent impérativement comporter des prises de vue réelles de Parakou.
             </p>
             <p>
-              • <strong>Protection des mineurs :</strong> Aucun paiement réel ni mécanisme de hasard financier n'est activé.
+              • <strong>Protection des mineurs :</strong> Aucun paiement réel ni mécanisme de hasard financier n&apos;est activé.
             </p>
           </CardContent>
         </Card>

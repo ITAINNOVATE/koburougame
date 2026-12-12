@@ -23,8 +23,26 @@ export default function ActiveQuizPage() {
   const { user, profile, updateProfile } = useAuth();
 
   const category = QUIZ_CATEGORIES.find((c) => c.slug === categorySlug);
-  const questions = React.useMemo(() => {
-    return category ? getClientQuestionsForCategory(categorySlug) : [];
+  const [questions, setQuestions] = useState(() =>
+    category ? getClientQuestionsForCategory(categorySlug) : []
+  );
+
+  useEffect(() => {
+    if (!category) return;
+    let cancelled = false;
+    fetch(`/api/quiz/questions?categorySlug=${encodeURIComponent(categorySlug)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data.questions) && data.questions.length > 0) {
+          setQuestions(data.questions);
+        }
+      })
+      .catch(() => {
+        // Fallback local conservé
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [category, categorySlug]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -34,6 +52,8 @@ export default function ActiveQuizPage() {
     isCorrect: boolean;
     correctOptionId: string;
     explanation: string;
+    sourceReference?: string;
+    resourceUrl?: string;
     pointsEarned: number;
     speedBonus: number;
   } | null>(null);
@@ -320,6 +340,8 @@ export default function ActiveQuizPage() {
               <ExplanationBanner
                 isCorrect={validationResult.isCorrect}
                 explanation={validationResult.explanation}
+                sourceReference={validationResult.sourceReference}
+                resourceUrl={validationResult.resourceUrl}
                 pointsEarned={validationResult.pointsEarned}
                 speedBonus={validationResult.speedBonus}
                 onNext={handleNextQuestion}
