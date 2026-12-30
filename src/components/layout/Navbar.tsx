@@ -64,13 +64,13 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-koburou-green-900/10 bg-white/95 backdrop-blur-md shadow-sm pt-safe">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2">
-        {/* Logo adaptatif */}
+        {/* Logo adaptatif (sans fond) */}
         <div className="min-w-0 flex-shrink-0">
           <div className="sm:hidden">
-            <KoburouLogo size="sm" variant="minimal" />
+            <KoburouLogo size="sm" variant="full" priority />
           </div>
           <div className="hidden sm:block">
-            <KoburouLogo size="md" variant="full" />
+            <KoburouLogo size="md" variant="full" priority />
           </div>
         </div>
 

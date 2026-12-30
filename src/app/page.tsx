@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
@@ -94,6 +95,19 @@ export default function HomePage() {
         <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-koburou-green-400/20 blur-3xl pointer-events-none" />
 
         <div className="relative max-w-5xl mx-auto text-center space-y-6">
+          {/* Logo officiel KOBUROU GAME (sans fond, contour blanc lumineux) */}
+          <div className="flex justify-center">
+            <Image
+              src="/images/logos/koburou-logo-transparent.png"
+              alt="KOBUROU GAME by Explore Parakou"
+              width={960}
+              height={320}
+              priority
+              sizes="(max-width: 640px) 260px, 340px"
+              className="h-16 sm:h-24 w-auto object-contain drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
+            />
+          </div>
+
           {/* Badge officiel Explore Parakou */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold text-koburou-gold-300 shadow-inner">
             <Sparkles className="h-4 w-4 text-koburou-gold-400 animate-pulse" />

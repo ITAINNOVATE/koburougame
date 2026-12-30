@@ -4,13 +4,41 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Providers } from "@/components/providers/Providers";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://koburougame.vercel.app"
+  ),
   title: "KOBUROU GAME — La ville se découvre. Le savoir se joue.",
   description:
     "Plateforme ludique de découverte, de culture et de compétition de Parakou. Quiz, missions d'exploration géolocalisées, photos mystères et duels multijoueurs par Explore Parakou.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
     apple: "/icons/icon-192x192.png",
+  },
+  openGraph: {
+    title: "KOBUROU GAME — La ville se découvre. Le savoir se joue.",
+    description:
+      "Plateforme ludique de découverte, de culture et de compétition de Parakou portée par Explore Parakou.",
+    type: "website",
+    locale: "fr_BJ",
+    siteName: "KOBUROU GAME",
+    images: [
+      {
+        url: "/images/logos/koburou-logo-bg.png",
+        width: 1200,
+        height: 400,
+        alt: "KOBUROU GAME by Explore Parakou",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KOBUROU GAME — Explore Parakou",
+    description: "La ville se découvre. Le savoir se joue.",
+    images: ["/images/logos/koburou-logo-bg.png"],
   },
   keywords: [
     "Parakou",

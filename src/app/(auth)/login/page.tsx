@@ -56,7 +56,9 @@ export default function LoginPage() {
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-koburou-pattern">
       <div className="max-w-md w-full space-y-6">
         <div className="text-center space-y-2">
-          <KoburouLogo size="lg" variant="full" className="justify-center" />
+          <div className="flex justify-center">
+            <KoburouLogo size="lg" variant="full" withBackground priority />
+          </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-koburou-green-950 font-display">
             Bon retour parmi nous !
           </h2>
