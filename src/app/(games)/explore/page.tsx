@@ -26,7 +26,6 @@ import {
   Award,
   Target,
   QrCode,
-  HelpCircle,
   Sparkles,
   Flag,
 } from "lucide-react";
@@ -51,7 +50,7 @@ export default function ExplorePage() {
   const [viewMode, setViewMode] = useState<"missions" | "map" | "list">("missions");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedLocation, setSelectedLocation] = useState<ExplorePlace | null>(null);
-  const [modalInitialTab, setModalInitialTab] = useState<"details" | "gps" | "qr" | "riddle">("details");
+  const [modalInitialTab, setModalInitialTab] = useState<"details" | "gps" | "qr">("details");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Lieux & missions validés
@@ -80,7 +79,7 @@ export default function ExplorePage() {
   }, []);
 
   const handleOpenLocation = useCallback(
-    (loc: ExplorePlace, initialTab: "details" | "gps" | "qr" | "riddle" = "details") => {
+    (loc: ExplorePlace, initialTab: "details" | "gps" | "qr" = "details") => {
       setSelectedLocation(loc);
       setModalInitialTab(initialTab);
       setIsModalOpen(true);
@@ -146,13 +145,13 @@ export default function ExplorePage() {
           },
           () => {
             setGpsMessage(
-              "Géolocalisation indisponible. Vous pouvez valider toutes les missions via les énigmes culturelles ou les QR codes !"
+              "Géolocalisation indisponible. Vous pouvez valider les missions sur place grâce aux Codes QR Explore Parakou !"
             );
           },
           { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
         );
       } else {
-        setGpsMessage("Votre navigateur ne prend pas en charge le GPS. Utilisez les énigmes ou codes QR !");
+        setGpsMessage("Votre navigateur ne prend pas en charge le GPS. Utilisez les Codes QR sur place !");
       }
     } else {
       setUserCoords(null);
@@ -198,7 +197,7 @@ export default function ExplorePage() {
               Accomplissez les Missions d&apos;Exploration de Parakou
             </h1>
             <p className="text-emerald-100 text-xs sm:text-sm leading-relaxed">
-              Partez à la conquête des <strong>{PARAKOU_LOCATIONS.length} sites emblématiques</strong> de Parakou. Chaque mission peut être validée sur place par <strong>GPS</strong>, par <strong>Code QR</strong> ou à distance en résolvant <strong>l&apos;énigme officielle</strong>.
+              Partez à la conquête des <strong>{PARAKOU_LOCATIONS.length} sites emblématiques</strong> de Parakou. Chaque mission de terrain se valide sur place par <strong>proximité GPS</strong> ou via le <strong>Code QR</strong> officiel du lieu.
             </p>
 
             {/* Progression globale des missions */}
@@ -514,29 +513,20 @@ export default function ExplorePage() {
                             <Button
                               variant="gold"
                               size="sm"
-                              onClick={() => handleOpenLocation(loc, "riddle")}
-                              className="text-xs font-bold flex-1"
-                              leftIcon={<HelpCircle className="h-3.5 w-3.5" />}
-                            >
-                              Énigme
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
                               onClick={() => handleOpenLocation(loc, "gps")}
-                              className="text-xs font-bold"
+                              className="text-xs font-bold flex-1"
                               leftIcon={<Navigation className="h-3.5 w-3.5" />}
                             >
-                              GPS
+                              Valider GPS
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => handleOpenLocation(loc, "qr")}
-                              className="text-xs font-bold"
+                              className="text-xs font-bold flex-1"
                               leftIcon={<QrCode className="h-3.5 w-3.5" />}
                             >
-                              QR
+                              Code QR
                             </Button>
                           </div>
                         )}

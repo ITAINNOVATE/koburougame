@@ -8,11 +8,9 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { 
   MapPin, 
-  Sparkles, 
   CheckCircle2, 
   QrCode, 
   Compass, 
-  HelpCircle, 
   AlertCircle,
   Navigation
 } from "lucide-react";
@@ -23,7 +21,7 @@ interface LocationModalProps {
   onClose: () => void;
   isDiscovered: boolean;
   onUnlockSuccess: (locationId: string, points: number) => void;
-  initialTab?: "details" | "gps" | "qr" | "riddle";
+  initialTab?: "details" | "gps" | "qr";
 }
 
 export function LocationModal({
@@ -34,9 +32,8 @@ export function LocationModal({
   onUnlockSuccess,
   initialTab = "details",
 }: LocationModalProps) {
-  const [activeTab, setActiveTab] = useState<"details" | "gps" | "qr" | "riddle">(initialTab);
+  const [activeTab, setActiveTab] = useState<"details" | "gps" | "qr">(initialTab);
   const [qrCodeInput, setQrCodeInput] = useState("");
-  const [riddleAnswer, setRiddleAnswer] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
@@ -45,7 +42,6 @@ export function LocationModal({
       setActiveTab(isDiscovered ? "details" : initialTab);
       setStatusMessage(null);
       setQrCodeInput("");
-      setRiddleAnswer("");
     }
   }, [isOpen, location?.id, initialTab, isDiscovered]);
 
@@ -88,10 +84,10 @@ export function LocationModal({
           setStatusMessage({ text: "Erreur de validation réseau.", isError: true });
         }
       },
-      (error) => {
+      () => {
         setIsLoading(false);
         setStatusMessage({
-          text: "Autorisation GPS refusée. Vous pouvez utiliser l'énigme ou le code QR sans activer la géolocalisation.",
+          text: "Autorisation GPS refusée. Vous pouvez utiliser le Code QR affiché sur le site sans activer la géolocalisation.",
           isError: true,
         });
       },
@@ -114,39 +110,6 @@ export function LocationModal({
           locationId: location.id,
           method: "qr_code",
           qrCodeKey: qrCodeInput.trim(),
-        }),
-      });
-      const data = await res.json();
-      setIsLoading(false);
-
-      if (data.success) {
-        triggerConfetti();
-        setStatusMessage({ text: data.message, isError: false });
-        onUnlockSuccess(location.id, location.points_reward);
-      } else {
-        setStatusMessage({ text: data.message, isError: true });
-      }
-    } catch (err) {
-      setIsLoading(false);
-      setStatusMessage({ text: "Erreur serveur.", isError: true });
-    }
-  };
-
-  const handleValidateRiddle = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!riddleAnswer.trim()) return;
-
-    setIsLoading(true);
-    setStatusMessage(null);
-
-    try {
-      const res = await fetch("/api/explore/validate-mission", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          locationId: location.id,
-          method: "riddle",
-          userAnswer: riddleAnswer.trim(),
         }),
       });
       const data = await res.json();
@@ -248,16 +211,6 @@ export function LocationModal({
                 Proximité GPS
               </button>
               <button
-                onClick={() => setActiveTab("riddle")}
-                className={`px-3 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0 ${
-                  activeTab === "riddle"
-                    ? "bg-koburou-green-100 text-koburou-green-900"
-                    : "text-gray-500 hover:text-gray-900"
-                }`}
-              >
-                Énigme
-              </button>
-              <button
                 onClick={() => setActiveTab("qr")}
                 className={`px-3 py-2 rounded-xl font-bold transition whitespace-nowrap flex-shrink-0 ${
                   activeTab === "qr"
@@ -314,42 +267,6 @@ export function LocationModal({
               Vérifier ma position actuelle
             </Button>
           </div>
-        )}
-
-        {activeTab === "riddle" && !isDiscovered && (
-          <form onSubmit={handleValidateRiddle} className="space-y-3 p-4 rounded-2xl bg-amber-50/60 border border-amber-200">
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-amber-800 text-xs font-bold">
-                <HelpCircle className="h-4 w-4" />
-                <span>Énigme pour joueurs sans GPS :</span>
-              </div>
-              <p className="text-xs text-gray-800 font-medium italic p-2 bg-white rounded-xl border border-amber-100">
-                « {location.riddle_hint} »
-              </p>
-            </div>
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-700 mb-1">
-                Votre réponse
-              </label>
-              <input
-                type="text"
-                required
-                value={riddleAnswer}
-                onChange={(e) => setRiddleAnswer(e.target.value)}
-                placeholder="ex: Monument Kobourou"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white"
-              />
-            </div>
-            <Button
-              type="submit"
-              variant="primary"
-              size="sm"
-              isLoading={isLoading}
-              className="w-full font-bold text-xs"
-            >
-              Valider l'énigme (+{location.points_reward} XP)
-            </Button>
-          </form>
         )}
 
         {activeTab === "qr" && !isDiscovered && (

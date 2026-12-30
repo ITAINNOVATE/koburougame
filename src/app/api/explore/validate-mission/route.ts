@@ -53,7 +53,7 @@ export async function POST(request: Request) {
         return NextResponse.json({
           success: false,
           distanceMeters: distance,
-          message: `Vous êtes encore à ${distance}m du ${location.name}. Rapprochez-vous (rayon de 250m requis) ou résolvez l'énigme culturelle sans GPS.`,
+          message: `Vous êtes encore à ${distance}m du ${location.name}. Rapprochez-vous (rayon de 250m requis) ou scannez le Code QR sur place.`,
         });
       }
     }

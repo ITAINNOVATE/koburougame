@@ -45,7 +45,7 @@ export default function HomePage() {
     },
     {
       title: "Explore Parakou",
-      description: "Carte interactive et missions d'exploration de Parakou. Validez vos découvertes sur le terrain par GPS, QR code ou énigmes.",
+      description: "Carte interactive et missions d'exploration sur le terrain à Parakou. Validez vos découvertes par GPS ou Code QR.",
       icon: MapPin,
       href: "/explore",
       color: "from-amber-500 to-amber-700",
