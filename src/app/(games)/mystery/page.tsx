@@ -8,6 +8,7 @@ import {
   isMysteryAnswerMatch,
 } from "@/lib/mystery/mystery-data";
 import { useAuth } from "@/context/AuthContext";
+import { useSound } from "@/context/SoundContext";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -31,6 +32,7 @@ const SOLVED_STORAGE_KEY = "koburou_solved_mysteries";
 
 export default function MysteryPhotoPage() {
   const { profile, updateProfile } = useAuth();
+  const { playSound } = useSound();
 
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -112,6 +114,7 @@ export default function MysteryPhotoPage() {
     if (unveiledTiles.length >= totalTiles || isSuccess || wasRevealed) return;
 
     if (typeof specificIndex === "number" && !unveiledTiles.includes(specificIndex)) {
+      playSound("tile");
       setUnveiledTiles((prev) => [...prev, specificIndex]);
       return;
     }
@@ -121,6 +124,7 @@ export default function MysteryPhotoPage() {
     );
 
     if (remaining.length > 0) {
+      playSound("tile");
       const randomIdx = remaining[Math.floor(Math.random() * remaining.length)];
       setUnveiledTiles((prev) => [...prev, randomIdx]);
     }
@@ -128,12 +132,17 @@ export default function MysteryPhotoPage() {
 
   const handleUnlockHint = (hintIndex: number) => {
     if (!unlockedHints.includes(hintIndex) && !isSuccess && !wasRevealed) {
+      playSound("click");
       setUnlockedHints((prev) => [...prev, hintIndex]);
     }
   };
 
   const completeWithSuccess = async () => {
     const totalWon = currentPoints + speedBonus;
+    playSound("victory");
+    if (typeof navigator !== "undefined" && navigator.vibrate) {
+      try { navigator.vibrate([40, 30, 60]); } catch {}
+    }
     setIsSuccess(true);
     setScoreWon(totalWon);
     setUnveiledTiles(Array.from({ length: totalTiles }, (_, i) => i));
@@ -168,6 +177,7 @@ export default function MysteryPhotoPage() {
     if (isMysteryAnswerMatch(answerText, challenge)) {
       await completeWithSuccess();
     } else {
+      playSound("wrong");
       setErrorFeedback(
         "Ce n'est pas encore ça ! Dévoilez une tuile, révélez un indice culturel ou affichez les 4 propositions."
       );
@@ -406,7 +416,7 @@ export default function MysteryPhotoPage() {
 
             <CardContent className="space-y-4 pt-1">
               {errorFeedback && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 animate-shake">
                   <AlertCircle className="h-4 w-4 flex-shrink-0" />
                   <span>{errorFeedback}</span>
                 </div>
@@ -415,7 +425,7 @@ export default function MysteryPhotoPage() {
               {isFinishedCard ? (
                 <div
                   className={cn(
-                    "p-4 rounded-2xl border space-y-2.5 animate-in fade-in",
+                    "p-4 rounded-2xl border space-y-2.5 animate-pop-in",
                     isSuccess
                       ? "bg-emerald-50 border-emerald-300 text-emerald-950"
                       : "bg-amber-50 border-amber-300 text-amber-950"

@@ -36,10 +36,10 @@ export function OptionButton({
 
   if (showResult) {
     if (isCorrect) {
-      containerStyles = "border-emerald-600 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-500 shadow-sm";
+      containerStyles = "border-emerald-600 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-500 shadow-sm animate-pop-in";
       letterStyles = "bg-emerald-600 text-white";
     } else if (isSelected && !isCorrect) {
-      containerStyles = "border-red-500 bg-red-50 text-red-950 ring-2 ring-red-400 shadow-sm";
+      containerStyles = "border-red-500 bg-red-50 text-red-950 ring-2 ring-red-400 shadow-sm animate-shake";
       letterStyles = "bg-red-600 text-white";
     } else {
       containerStyles = "border-gray-200 bg-gray-50/60 opacity-60";

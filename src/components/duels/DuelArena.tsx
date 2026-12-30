@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { getAvatarById } from "@/lib/avatars";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { formatXP } from "@/lib/utils";
+import { useSound } from "@/context/SoundContext";
 import { Swords, Flame, Sparkles, Check, AlertCircle } from "lucide-react";
 
 interface DuelArenaProps {
@@ -18,6 +19,7 @@ interface DuelArenaProps {
 }
 
 export function DuelArena({ duel, currentUserId, onAnswerSubmit }: DuelArenaProps) {
+  const { playSound } = useSound();
   const isCreator = duel.creator.id === currentUserId;
   const me = isCreator ? duel.creator : duel.opponent;
   const opp = isCreator ? duel.opponent : duel.creator;
@@ -50,7 +52,11 @@ export function DuelArena({ duel, currentUserId, onAnswerSubmit }: DuelArenaProp
           clearInterval(timerRef.current!);
           return 0;
         }
-        return prev - 1;
+        const next = prev - 1;
+        if (next <= 5 && next > 0) {
+          playSound("tick");
+        }
+        return next;
       });
     }, 1000);
 
@@ -61,6 +67,7 @@ export function DuelArena({ duel, currentUserId, onAnswerSubmit }: DuelArenaProp
 
   const handleSelectOption = (optId: string) => {
     if (roundResult || isValidating) return;
+    playSound("click");
     setSelectedOptionId(optId);
   };
 
@@ -75,6 +82,7 @@ export function DuelArena({ duel, currentUserId, onAnswerSubmit }: DuelArenaProp
     try {
       const res = await onAnswerSubmit(selectedOptionId, timeTaken);
       if (res) {
+        playSound(res.isCorrect ? "correct" : "wrong");
         setRoundResult(res);
       }
     } finally {

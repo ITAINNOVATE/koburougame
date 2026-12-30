@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { formatXP } from "@/lib/utils";
+import { useSound } from "@/context/SoundContext";
 import { Swords, Trophy, Sparkles, ArrowRight, Home, RotateCcw, Award, Handshake } from "lucide-react";
 
 interface DuelResultsProps {
@@ -14,6 +15,7 @@ interface DuelResultsProps {
 }
 
 export function DuelResults({ duel, currentUserId }: DuelResultsProps) {
+  const { playSound } = useSound();
   const isCreator = duel.creator.id === currentUserId;
   const me = isCreator ? duel.creator : duel.opponent;
   const opp = isCreator ? duel.opponent : duel.creator;
@@ -22,6 +24,7 @@ export function DuelResults({ duel, currentUserId }: DuelResultsProps) {
   const isDraw = duel.winnerId === "draw";
 
   useEffect(() => {
+    playSound(isWinner ? "victory" : "levelUp");
     if (!isWinner) return;
     let active = true;
     import("canvas-confetti")
@@ -33,10 +36,10 @@ export function DuelResults({ duel, currentUserId }: DuelResultsProps) {
     return () => {
       active = false;
     };
-  }, [isWinner]);
+  }, [isWinner, playSound]);
 
   return (
-    <div className="max-w-xl mx-auto space-y-6 animate-in zoom-in-95 duration-300">
+    <div className="max-w-xl mx-auto space-y-6 animate-pop-in">
       <Card className="border-koburou-green-900/15 shadow-2xl overflow-hidden text-center">
         <div
           className={`p-8 text-white ${
@@ -47,7 +50,7 @@ export function DuelResults({ duel, currentUserId }: DuelResultsProps) {
               : "bg-gradient-to-br from-gray-700 to-gray-900"
           }`}
         >
-          <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-3 border-2 border-white/40 shadow-lg text-white">
+          <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-3 border-2 border-white/40 shadow-lg text-white animate-medal-bounce">
             {isWinner ? (
               <Trophy className="h-10 w-10" />
             ) : isDraw ? (

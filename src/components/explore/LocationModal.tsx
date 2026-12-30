@@ -6,6 +6,7 @@ import { ExplorePlace } from "@/lib/explore/locations-data";
 import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { useSound } from "@/context/SoundContext";
 import { 
   MapPin, 
   CheckCircle2, 
@@ -32,6 +33,7 @@ export function LocationModal({
   onUnlockSuccess,
   initialTab = "details",
 }: LocationModalProps) {
+  const { playSound } = useSound();
   const [activeTab, setActiveTab] = useState<"details" | "gps" | "qr">(initialTab);
   const [qrCodeInput, setQrCodeInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -73,10 +75,12 @@ export function LocationModal({
           setIsLoading(false);
 
           if (data.success) {
+            playSound("levelUp");
             triggerConfetti();
             setStatusMessage({ text: data.message, isError: false });
             onUnlockSuccess(location.id, location.points_reward);
           } else {
+            playSound("wrong");
             setStatusMessage({ text: data.message, isError: true });
           }
         } catch (err) {
@@ -116,10 +120,12 @@ export function LocationModal({
       setIsLoading(false);
 
       if (data.success) {
+        playSound("levelUp");
         triggerConfetti();
         setStatusMessage({ text: data.message, isError: false });
         onUnlockSuccess(location.id, location.points_reward);
       } else {
+        playSound("wrong");
         setStatusMessage({ text: data.message, isError: true });
       }
     } catch (err) {

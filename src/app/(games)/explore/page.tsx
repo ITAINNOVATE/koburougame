@@ -11,6 +11,7 @@ import {
 } from "@/lib/explore/locations-data";
 import { LocationModal } from "@/components/explore/LocationModal";
 import { useAuth } from "@/context/AuthContext";
+import { useSound } from "@/context/SoundContext";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -46,6 +47,7 @@ const CLAIMED_CIRCUITS_KEY = "koburou_claimed_circuits";
 
 export default function ExplorePage() {
   const { profile, updateProfile } = useAuth();
+  const { playSound } = useSound();
 
   const [viewMode, setViewMode] = useState<"missions" | "map" | "list">("missions");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -124,6 +126,11 @@ export default function ExplorePage() {
     if (profile) {
       await updateProfile({ xp: profile.xp + circuit.bonusXp });
     }
+
+    playSound("victory");
+    import("canvas-confetti")
+      .then((mod) => mod.default({ particleCount: 80, spread: 70, origin: { y: 0.6 } }))
+      .catch(() => {});
 
     setCircuitNotice(
       `Parcours « ${circuit.title} » récompensé ! +${circuit.bonusXp} XP bonus attribués (${circuit.badgeLabel}).`

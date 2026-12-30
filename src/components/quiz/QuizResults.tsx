@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { formatXP } from "@/lib/utils";
+import { useSound } from "@/context/SoundContext";
 import { 
   Trophy, 
   Sparkles, 
@@ -36,10 +37,13 @@ export function QuizResults({
   timeSpentSeconds,
   onRetry,
 }: QuizResultsProps) {
+  const { playSound } = useSound();
   const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+  const isGreatScore = accuracy >= 80;
 
   useEffect(() => {
     let active = true;
+    playSound(isGreatScore ? "victory" : "levelUp");
     import("canvas-confetti")
       .then((mod) => {
         if (!active) return;
@@ -53,16 +57,14 @@ export function QuizResults({
     return () => {
       active = false;
     };
-  }, []);
-
-  const isGreatScore = accuracy >= 80;
+  }, [isGreatScore, playSound]);
 
   return (
-    <div className="max-w-xl mx-auto py-8 px-4 animate-in fade-in zoom-in-95 duration-300">
+    <div className="max-w-xl mx-auto py-8 px-4 animate-pop-in">
       <Card className="border-koburou-green-900/15 shadow-2xl overflow-hidden">
         {/* En-tête festif */}
         <div className="bg-gradient-to-br from-koburou-green-900 via-koburou-green-800 to-koburou-green-950 text-white p-8 text-center relative">
-          <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-koburou-gold-400 to-amber-600 flex items-center justify-center text-koburou-green-950 shadow-gold-glow mx-auto mb-4 border-2 border-white/40">
+          <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-koburou-gold-400 to-amber-600 flex items-center justify-center text-koburou-green-950 shadow-gold-glow mx-auto mb-4 border-2 border-white/40 animate-medal-bounce">
             {isGreatScore ? <Trophy className="h-10 w-10" /> : <Award className="h-10 w-10" />}
           </div>
 

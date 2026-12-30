@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { useSound } from "@/context/SoundContext";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -20,13 +21,14 @@ import {
 
 export default function SettingsPage() {
   const { profile, logout } = useAuth();
+  const { soundEnabled, setSoundEnabled, playSound } = useSound();
 
-  const [soundEnabled, setSoundEnabled] = useState(true);
   const [hapticEnabled, setHapticEnabled] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const handleSave = () => {
+    playSound("correct");
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 2500);
   };

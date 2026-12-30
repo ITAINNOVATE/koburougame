@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { KoburouLogo } from "@/components/brand/KoburouLogo";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/context/AuthContext";
+import { useSound } from "@/context/SoundContext";
 import { AvatarIcon } from "@/components/ui/BrandIcon";
 import { formatXP, cn } from "@/lib/utils";
 import {
@@ -20,12 +21,15 @@ import {
   X,
   Settings,
   Award,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
 export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { profile, isAuthenticated } = useAuth();
+  const { soundEnabled, toggleSound } = useSound();
 
   // Fermer le menu mobile lors d'un changement de page
   useEffect(() => {
@@ -95,6 +99,21 @@ export function Navbar() {
 
         {/* Actions Joueur & Auth — Desktop uniquement (évite le doublon sur tablette) */}
         <div className="hidden lg:flex items-center gap-2.5 flex-shrink-0">
+          <button
+            type="button"
+            onClick={toggleSound}
+            title={soundEnabled ? "Couper les sons du jeu" : "Activer les sons du jeu"}
+            aria-label={soundEnabled ? "Couper les sons du jeu" : "Activer les sons du jeu"}
+            className={cn(
+              "h-9 w-9 rounded-xl border flex items-center justify-center transition",
+              soundEnabled
+                ? "bg-koburou-green-50 border-koburou-green-200 text-koburou-green-800 hover:bg-koburou-green-100"
+                : "bg-gray-100 border-gray-200 text-gray-400 hover:text-gray-700"
+            )}
+          >
+            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
+
           {isAuthenticated && profile ? (
             <Link
               href="/dashboard"
@@ -128,7 +147,21 @@ export function Navbar() {
         </div>
 
         {/* Actions Mobile & Tablette (< lg) */}
-        <div className="flex items-center gap-2 lg:hidden flex-shrink-0">
+        <div className="flex items-center gap-1.5 lg:hidden flex-shrink-0">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundEnabled ? "Couper les sons" : "Activer les sons"}
+            className={cn(
+              "h-9 w-9 rounded-xl border flex items-center justify-center transition touch-manipulation",
+              soundEnabled
+                ? "bg-koburou-green-50 border-koburou-green-200 text-koburou-green-800"
+                : "bg-gray-100 border-gray-200 text-gray-400"
+            )}
+          >
+            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
+
           {isAuthenticated && profile && (
             <Link
               href="/dashboard"

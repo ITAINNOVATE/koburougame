@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { QUIZ_CATEGORIES, getClientQuestionsForCategory } from "@/lib/quiz/questions-data";
 import { useAuth } from "@/context/AuthContext";
+import { useSound } from "@/context/SoundContext";
 import { CircularTimer } from "@/components/quiz/CircularTimer";
 import { OptionButton } from "@/components/quiz/OptionButton";
 import { ExplanationBanner } from "@/components/quiz/ExplanationBanner";
@@ -21,6 +22,8 @@ export default function ActiveQuizPage() {
   const categorySlug = params.categorySlug as string;
 
   const { user, profile, updateProfile } = useAuth();
+  const { playSound } = useSound();
+  const [floatingXp, setFloatingXp] = useState<{ id: number; amount: number } | null>(null);
 
   const category = QUIZ_CATEGORIES.find((c) => c.slug === categorySlug);
   const [questions, setQuestions] = useState(() =>
@@ -98,7 +101,11 @@ export default function ActiveQuizPage() {
           handleTimeout();
           return 0;
         }
-        return prev - 1;
+        const next = prev - 1;
+        if (next <= 5 && next > 0) {
+          playSound("tick");
+        }
+        return next;
       });
     }, 1000);
 
@@ -119,6 +126,7 @@ export default function ActiveQuizPage() {
     hasInteractedRef.current = true;
     setValidationError(null);
     setSelectedOptionId(optionId);
+    playSound("click");
   };
 
   const handleValidate = async (optionToValidate?: string, isTimeOut = false) => {
@@ -159,8 +167,18 @@ export default function ActiveQuizPage() {
       setValidationResult(data);
 
       if (data.isCorrect) {
+        playSound("correct");
+        if (typeof navigator !== "undefined" && navigator.vibrate) {
+          try { navigator.vibrate(35); } catch {}
+        }
         setSessionScore((prev) => prev + data.pointsEarned);
         setCorrectAnswersCount((prev) => prev + 1);
+        setFloatingXp({ id: Date.now(), amount: data.pointsEarned });
+      } else {
+        playSound("wrong");
+        if (typeof navigator !== "undefined" && navigator.vibrate) {
+          try { navigator.vibrate([30, 40, 30]); } catch {}
+        }
       }
     } catch (err) {
       console.error("Erreur validation:", err);
@@ -278,8 +296,16 @@ export default function ActiveQuizPage() {
             <span>
               Question {currentIndex + 1} sur {questions.length}
             </span>
-            <span className="text-koburou-green-800">
+            <span className="relative text-koburou-green-800">
               Score : {sessionScore} pts
+              {floatingXp && (
+                <span
+                  key={floatingXp.id}
+                  className="pointer-events-none absolute -top-6 right-0 px-2 py-0.5 rounded-full bg-koburou-gold-500 text-koburou-dark-900 font-black text-[11px] shadow-md animate-float-xp whitespace-nowrap"
+                >
+                  +{floatingXp.amount} XP
+                </span>
+              )}
             </span>
           </div>
           <Progress
@@ -300,7 +326,10 @@ export default function ActiveQuizPage() {
 
       {/* CARTE DE QUESTION ACTIVE */}
       {currentQuestion && (
-        <Card className="border-koburou-green-900/15 shadow-xl overflow-hidden">
+        <Card
+          key={currentQuestion.id}
+          className="border-koburou-green-900/15 shadow-xl overflow-hidden animate-pop-in"
+        >
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between mb-2">
               <Badge variant="gold" size="sm">
