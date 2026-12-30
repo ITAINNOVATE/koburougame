@@ -1,16 +1,75 @@
 import { NextResponse } from "next/server";
 import { getAllAdminQuestions } from "@/lib/admin/admin-store";
+import { createServerSupabaseClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const categorySlug = searchParams.get("categorySlug");
 
+  // 1. Lire depuis Supabase si la base est initialisée (en ne sélectionnant JAMAIS `is_correct`)
+  if (isServerSupabaseConfigured()) {
+    try {
+      const supabase = await createServerSupabaseClient();
+      let query = supabase
+        .from("questions")
+        .select(
+          "id, difficulty, question_text, time_limit_seconds, points, media_url, categories!inner(slug), question_options(id, option_text)"
+        )
+        .eq("is_active", true);
+
+      if (categorySlug) {
+        query = query.eq("categories.slug", categorySlug);
+      }
+
+      const { data, error } = await query;
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const safeQuestions = data.map((row: Record<string, unknown>) => {
+          const cat = row.categories as { slug?: string } | null;
+          const opts = (row.question_options as Array<{ id: string; option_text: string }>) || [];
+          return {
+            id: String(row.id),
+            categorySlug: cat?.slug || categorySlug || "histoire-royaumes",
+            difficulty: String(row.difficulty || "moyen"),
+            questionText: String(row.question_text || ""),
+            timeLimitSeconds: Number(row.time_limit_seconds || 20),
+            basePoints: Number(row.points || 50),
+            mediaUrl: row.media_url ? String(row.media_url) : undefined,
+            options: shuffleArray(
+              opts.map((opt) => ({
+                id: String(opt.id),
+                text: String(opt.option_text),
+              }))
+            ),
+          };
+        });
+
+        return NextResponse.json({
+          questions: safeQuestions,
+          total: safeQuestions.length,
+          storageSource: "supabase",
+        });
+      }
+    } catch {
+      // Fallback local
+    }
+  }
+
+  // 2. Fallback local (strictement expurgé de `isCorrect`)
   const allQuestions = getAllAdminQuestions();
   const filtered = categorySlug
     ? allQuestions.filter((q) => q.categorySlug === categorySlug)
     : allQuestions;
 
-  // Sécurité anti-triche : ne jamais exposer `isCorrect` au client !
   const safeQuestions = filtered.map((q) => ({
     id: q.id,
     categorySlug: q.categorySlug,
@@ -19,14 +78,17 @@ export async function GET(request: Request) {
     timeLimitSeconds: q.timeLimitSeconds,
     basePoints: q.basePoints,
     mediaUrl: q.mediaUrl,
-    options: q.options.map((opt) => ({
-      id: opt.id,
-      text: opt.text,
-    })),
+    options: shuffleArray(
+      q.options.map((opt) => ({
+        id: opt.id,
+        text: opt.text,
+      }))
+    ),
   }));
 
   return NextResponse.json({
     questions: safeQuestions,
     total: safeQuestions.length,
+    storageSource: "local",
   });
 }

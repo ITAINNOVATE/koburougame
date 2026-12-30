@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAllAdminQuestions } from "@/lib/admin/admin-store";
 import { getResourceById } from "@/lib/admin/resources-store";
+import { createServerSupabaseClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   try {
@@ -14,6 +15,56 @@ export async function POST(request: Request) {
       );
     }
 
+    // 1. Validation serveur directe sur Supabase si ID UUID
+    if (isServerSupabaseConfigured() && /^[0-9a-f-]{36}$/i.test(questionId)) {
+      try {
+        const supabase = await createServerSupabaseClient();
+        const { data: qRow, error } = await supabase
+          .from("questions")
+          .select(
+            "id, explanation, points, time_limit_seconds, source_reference, quiz_resources(title, file_url, external_url), question_options(id, option_text, is_correct)"
+          )
+          .eq("id", questionId)
+          .single();
+
+        if (!error && qRow) {
+          const opts = (qRow.question_options as Array<{ id: string; option_text: string; is_correct: boolean }>) || [];
+          const correctOption = opts.find((o) => o.is_correct);
+          const selectedOption = opts.find((o) => o.id === selectedOptionId);
+          const isCorrect = !!selectedOption?.is_correct;
+
+          const basePoints = Number(qRow.points || 50);
+          const timeLimit = Number(qRow.time_limit_seconds || 20);
+          let pointsEarned = 0;
+          let speedBonus = 0;
+
+          if (isCorrect) {
+            pointsEarned = basePoints;
+            if (typeof timeTakenSeconds === "number" && timeTakenSeconds < timeLimit / 2) {
+              speedBonus = Math.round(basePoints * 0.25);
+              pointsEarned += speedBonus;
+            }
+          }
+
+          const linkedRes = qRow.quiz_resources as { title?: string; file_url?: string; external_url?: string } | null;
+
+          return NextResponse.json({
+            isCorrect,
+            correctOptionId: correctOption?.id,
+            correctOptionText: correctOption?.option_text,
+            explanation: qRow.explanation,
+            sourceReference: qRow.source_reference || linkedRes?.title,
+            resourceUrl: linkedRes?.file_url || linkedRes?.external_url,
+            pointsEarned,
+            speedBonus,
+          });
+        }
+      } catch {
+        // Fallback local
+      }
+    }
+
+    // 2. Validation locale
     const question = getAllAdminQuestions().find((q) => q.id === questionId);
 
     if (!question) {
@@ -34,7 +85,6 @@ export async function POST(request: Request) {
     if (isCorrect) {
       pointsEarned = question.basePoints;
 
-      // Bonus de rapidité : si répondu en moins de la moitié du temps imparti
       if (typeof timeTakenSeconds === "number" && timeTakenSeconds < question.timeLimitSeconds / 2) {
         speedBonus = Math.round(question.basePoints * 0.25);
         pointsEarned += speedBonus;

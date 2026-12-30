@@ -50,9 +50,12 @@ export function createDuel(creator: {
   const duelId = `duel-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
   const inviteCode = generateInviteCode();
 
-  // Sélection de 4 questions variées sur Parakou
+  // Sélection de 4 questions variées sur Parakou avec options mélangées
   const shuffled = [...QUESTIONS_DATABASE].sort(() => 0.5 - Math.random());
-  const selectedQuestions = shuffled.slice(0, 4);
+  const selectedQuestions = shuffled.slice(0, 4).map((q) => ({
+    ...q,
+    options: [...q.options].sort(() => 0.5 - Math.random()),
+  }));
 
   const duel: LiveDuel = {
     id: duelId,

@@ -1,40 +1,69 @@
 import { NextResponse } from "next/server";
 import { getAllAdminQuestions, ADMIN_LOCATIONS, ADMIN_REPORTS } from "@/lib/admin/admin-store";
 import { getAllResources } from "@/lib/admin/resources-store";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
 
 export async function GET() {
   try {
+    const localQuestions = getAllAdminQuestions();
+    const localResources = getAllResources();
+
     let playersCount = 184;
-    const activeToday = 46;
-    const gamesCount = 528;
-    const totalXp = 342800;
+    let gamesCount = 528;
+    let questionsCount = localQuestions.length;
+    let resourcesCount = localResources.length;
+    let validatedResourcesCount = localResources.filter((r) => r.status === "validated").length;
+    let locationsCount = ADMIN_LOCATIONS.length;
+    let pendingReportsCount = ADMIN_REPORTS.filter((r) => r.status === "pending").length;
+    let dbMode: "supabase" | "local" = "local";
 
-    try {
-      const supabase = await createServerSupabaseClient();
-      const { count } = await supabase.from("profiles").select("*", { count: "exact", head: true });
-      if (typeof count === "number" && count > 0) {
-        playersCount = count;
+    if (isServerSupabaseConfigured()) {
+      try {
+        const supabase = await createServerSupabaseClient();
+        const [profRes, qRes, resRes, locRes, repRes, sessRes] = await Promise.all([
+          supabase.from("profiles").select("id", { count: "exact", head: true }),
+          supabase.from("questions").select("id", { count: "exact", head: true }),
+          supabase.from("quiz_resources").select("id", { count: "exact", head: true }),
+          supabase.from("locations").select("id", { count: "exact", head: true }),
+          supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
+          supabase.from("game_sessions").select("id", { count: "exact", head: true }),
+        ]);
+
+        if (!profRes.error && !qRes.error) {
+          dbMode = "supabase";
+          if (typeof profRes.count === "number") playersCount = profRes.count;
+          if (typeof qRes.count === "number" && qRes.count > 0) questionsCount = qRes.count;
+          if (!resRes.error && typeof resRes.count === "number") {
+            resourcesCount = resRes.count;
+            validatedResourcesCount = resRes.count;
+          }
+          if (!locRes.error && typeof locRes.count === "number" && locRes.count > 0) {
+            locationsCount = locRes.count;
+          }
+          if (!repRes.error && typeof repRes.count === "number") {
+            pendingReportsCount = repRes.count;
+          }
+          if (!sessRes.error && typeof sessRes.count === "number") {
+            gamesCount = sessRes.count;
+          }
+        }
+      } catch {
+        // Fallback local si les tables ne sont pas encore initialisées
       }
-    } catch {
-      // Fallback local
     }
-
-    const questions = getAllAdminQuestions();
-    const resources = getAllResources();
-    const pendingReportsCount = ADMIN_REPORTS.filter((r) => r.status === "pending").length;
 
     return NextResponse.json({
       playersCount,
-      activeToday,
+      activeToday: 46,
       gamesCount,
-      totalXp,
-      questionsCount: questions.length,
-      resourcesCount: resources.length,
-      validatedResourcesCount: resources.filter((r) => r.status === "validated").length,
-      locationsCount: ADMIN_LOCATIONS.length,
+      totalXp: 342800,
+      questionsCount,
+      resourcesCount,
+      validatedResourcesCount,
+      locationsCount,
       pendingReportsCount,
-      systemStatus: "Opérationnel (Borgou Hub)",
+      dbMode,
+      systemStatus: dbMode === "supabase" ? "Connecté à Supabase PostgreSQL" : "En attente d'initialisation SQL",
     });
   } catch {
     return NextResponse.json({ error: "Erreur statistiques" }, { status: 500 });

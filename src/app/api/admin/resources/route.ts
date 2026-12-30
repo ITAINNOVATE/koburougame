@@ -10,6 +10,7 @@ import {
   ResourceKind,
   ResourceStatus,
 } from "@/lib/admin/resources-store";
+import { createServerSupabaseClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 Mo
 
@@ -50,6 +51,26 @@ function sanitizeFileName(name: string): string {
   return base.slice(0, 120) || "document";
 }
 
+function mapSupabaseRow(row: Record<string, unknown>): QuizResource {
+  return {
+    id: String(row.id),
+    title: String(row.title || ""),
+    description: String(row.description || ""),
+    categorySlug: String(row.category_slug || "histoire-royaumes"),
+    resourceType: (row.resource_type as ResourceKind) || "document",
+    fileUrl: row.file_url ? String(row.file_url) : undefined,
+    externalUrl: row.external_url ? String(row.external_url) : undefined,
+    fileName: row.file_name ? String(row.file_name) : undefined,
+    mimeType: row.mime_type ? String(row.mime_type) : undefined,
+    fileSizeBytes: row.file_size_bytes ? Number(row.file_size_bytes) : undefined,
+    authorSource: row.author_source ? String(row.author_source) : undefined,
+    tags: Array.isArray(row.tags) ? row.tags.map(String) : [],
+    status: (row.status as ResourceStatus) || "validated",
+    createdAt: String(row.created_at || new Date().toISOString()),
+    updatedAt: String(row.updated_at || new Date().toISOString()),
+  };
+}
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -58,7 +79,29 @@ export async function GET(request: Request) {
     const status = searchParams.get("status");
     const query = searchParams.get("q")?.trim().toLowerCase();
 
-    let items = getAllResources();
+    let items: QuizResource[] | null = null;
+    let source: "supabase" | "local" = "local";
+
+    if (isServerSupabaseConfigured()) {
+      try {
+        const supabase = await createServerSupabaseClient();
+        const { data, error } = await supabase
+          .from("quiz_resources")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          items = data.map((row) => mapSupabaseRow(row as Record<string, unknown>));
+          source = "supabase";
+        }
+      } catch {
+        // Fallback local si les tables ne sont pas encore créées
+      }
+    }
+
+    if (!items) {
+      items = getAllResources();
+    }
 
     if (category && category !== "all") {
       items = items.filter((r) => r.categorySlug === category);
@@ -82,6 +125,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       resources: items,
       total: items.length,
+      storageSource: source,
     });
   } catch {
     return NextResponse.json(
@@ -96,18 +140,30 @@ export async function POST(request: Request) {
     const contentType = request.headers.get("content-type") || "";
     const now = new Date().toISOString();
 
-    // 1. Cas Multipart FormData (upload réel de fichier : PDF, DOCX, CSV, image, audio...)
+    let title = "";
+    let description = "";
+    let categorySlug = "histoire-royaumes";
+    let authorSource = "";
+    let externalUrl = "";
+    let tags: string[] = [];
+    let resolvedType: ResourceKind = "note";
+    let status: ResourceStatus = "validated";
+    let fileUrl: string | undefined;
+    let fileName: string | undefined;
+    let mimeType: string | undefined;
+    let fileSizeBytes: number | undefined;
+
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
 
-      const title = String(formData.get("title") || "").trim();
-      const description = String(formData.get("description") || "").trim();
-      const categorySlug = String(formData.get("categorySlug") || "histoire-royaumes").trim();
-      const authorSource = String(formData.get("authorSource") || "").trim();
-      const externalUrl = String(formData.get("externalUrl") || "").trim();
+      title = String(formData.get("title") || "").trim();
+      description = String(formData.get("description") || "").trim();
+      categorySlug = String(formData.get("categorySlug") || "histoire-royaumes").trim();
+      authorSource = String(formData.get("authorSource") || "").trim();
+      externalUrl = String(formData.get("externalUrl") || "").trim();
       const rawTags = String(formData.get("tags") || "");
       const requestedType = String(formData.get("resourceType") || "").trim() as ResourceKind | "";
-      const status = (String(formData.get("status") || "validated").trim() || "validated") as ResourceStatus;
+      status = (String(formData.get("status") || "validated").trim() || "validated") as ResourceStatus;
       const file = formData.get("file");
 
       if (!title) {
@@ -117,16 +173,11 @@ export async function POST(request: Request) {
         );
       }
 
-      const tags = rawTags
+      tags = rawTags
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean);
-
-      let fileUrl: string | undefined;
-      let fileName: string | undefined;
-      let mimeType: string | undefined;
-      let fileSizeBytes: number | undefined;
-      let resolvedType: ResourceKind = requestedType || (externalUrl ? "link" : "note");
+      resolvedType = requestedType || (externalUrl ? "link" : "note");
 
       if (file && file instanceof File && file.size > 0) {
         if (file.size > MAX_FILE_SIZE) {
@@ -149,26 +200,50 @@ export async function POST(request: Request) {
         }
 
         const uniqueName = `${Date.now()}-${safeName}`;
-        const uploadDir = path.join(process.cwd(), "public", "uploads", "resources");
+        const arrayBuffer = await file.arrayBuffer();
+        const fileBuffer = Buffer.from(arrayBuffer);
 
-        try {
+        mimeType = file.type || "application/octet-stream";
+        fileName = file.name;
+        fileSizeBytes = file.size;
+        resolvedType = requestedType || inferKindFromFile(ext, mimeType);
+
+        // 1. Tenter l'upload dans Supabase Storage (bucket quiz-resources)
+        let uploadedToSupabase = false;
+        if (isServerSupabaseConfigured()) {
+          try {
+            const supabase = await createServerSupabaseClient();
+            const storagePath = `${categorySlug}/${uniqueName}`;
+            const { error: uploadError } = await supabase.storage
+              .from("quiz-resources")
+              .upload(storagePath, fileBuffer, {
+                contentType: mimeType,
+                upsert: false,
+              });
+
+            if (!uploadError) {
+              const { data: pub } = supabase.storage
+                .from("quiz-resources")
+                .getPublicUrl(storagePath);
+              if (pub?.publicUrl) {
+                fileUrl = pub.publicUrl;
+                uploadedToSupabase = true;
+              }
+            }
+          } catch {
+            // Fallback stockage local
+          }
+        }
+
+        // 2. Fallback stockage local public/uploads/resources/
+        if (!uploadedToSupabase) {
+          const uploadDir = path.join(process.cwd(), "public", "uploads", "resources");
           if (!fs.existsSync(uploadDir)) {
             fs.mkdirSync(uploadDir, { recursive: true });
           }
-          const arrayBuffer = await file.arrayBuffer();
-          fs.writeFileSync(path.join(uploadDir, uniqueName), Buffer.from(arrayBuffer));
-        } catch {
-          return NextResponse.json(
-            { error: "Impossible d'écrire le fichier sur le stockage serveur." },
-            { status: 500 }
-          );
+          fs.writeFileSync(path.join(uploadDir, uniqueName), fileBuffer);
+          fileUrl = `/uploads/resources/${uniqueName}`;
         }
-
-        fileUrl = `/uploads/resources/${uniqueName}`;
-        fileName = file.name;
-        mimeType = file.type || "application/octet-stream";
-        fileSizeBytes = file.size;
-        resolvedType = requestedType || inferKindFromFile(ext, mimeType);
       }
 
       if (!fileUrl && !externalUrl && !description) {
@@ -177,72 +252,86 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+    } else {
+      const body = await request.json();
+      title = String(body.title || "").trim();
+      description = String(body.description || "").trim();
+      categorySlug = String(body.categorySlug || "histoire-royaumes");
+      authorSource = String(body.authorSource || "").trim();
+      externalUrl = String(body.externalUrl || "").trim();
+      resolvedType = (body.resourceType as ResourceKind) || (externalUrl ? "link" : "note");
+      status = (body.status as ResourceStatus) || "validated";
+      tags = Array.isArray(body.tags)
+        ? body.tags.map((t: unknown) => String(t).trim()).filter(Boolean)
+        : typeof body.tags === "string"
+        ? body.tags
+            .split(",")
+            .map((t: string) => t.trim())
+            .filter(Boolean)
+        : [];
 
-      const resource: QuizResource = {
-        id: `res-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        title,
-        description,
-        categorySlug,
-        resourceType: resolvedType,
-        fileUrl,
-        externalUrl: externalUrl || undefined,
-        fileName,
-        mimeType,
-        fileSizeBytes,
-        authorSource: authorSource || "Équipe Éditoriale Explore Parakou",
-        tags,
-        status,
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      addResource(resource);
-      return NextResponse.json({ success: true, resource }, { status: 201 });
+      if (!title) {
+        return NextResponse.json(
+          { error: "Le titre de la ressource est obligatoire." },
+          { status: 400 }
+        );
+      }
     }
 
-    // 2. Cas JSON (liens externes / fiches de notes éditoriales)
-    const body = await request.json();
-    const {
-      title,
-      description,
-      categorySlug,
-      resourceType,
-      externalUrl,
-      authorSource,
-      tags,
-      status,
-    } = body;
+    const finalSource = authorSource || "Équipe Éditoriale Explore Parakou";
 
-    if (!title || !String(title).trim()) {
-      return NextResponse.json(
-        { error: "Le titre de la ressource est obligatoire." },
-        { status: 400 }
-      );
+    // Enregistrer dans Supabase si la table quiz_resources est disponible et autorisée
+    if (isServerSupabaseConfigured()) {
+      try {
+        const supabase = await createServerSupabaseClient();
+        const { data: inserted, error: insertError } = await supabase
+          .from("quiz_resources")
+          .insert({
+            title,
+            description,
+            category_slug: categorySlug,
+            resource_type: resolvedType,
+            file_url: fileUrl || null,
+            external_url: externalUrl || null,
+            file_name: fileName || null,
+            mime_type: mimeType || null,
+            file_size_bytes: fileSizeBytes || null,
+            author_source: finalSource,
+            tags,
+            status,
+          })
+          .select("*")
+          .single();
+
+        if (!insertError && inserted) {
+          const mapped = mapSupabaseRow(inserted as Record<string, unknown>);
+          return NextResponse.json({ success: true, resource: mapped, storageSource: "supabase" }, { status: 201 });
+        }
+      } catch {
+        // Fallback local si migration non encore appliquée ou session non-admin
+      }
     }
 
     const resource: QuizResource = {
       id: `res-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      title: String(title).trim(),
-      description: String(description || "").trim(),
-      categorySlug: String(categorySlug || "histoire-royaumes"),
-      resourceType: (resourceType as ResourceKind) || (externalUrl ? "link" : "note"),
-      externalUrl: externalUrl ? String(externalUrl).trim() : undefined,
-      authorSource: authorSource ? String(authorSource).trim() : "Équipe Éditoriale Explore Parakou",
-      tags: Array.isArray(tags)
-        ? tags.map((t: unknown) => String(t).trim()).filter(Boolean)
-        : typeof tags === "string"
-        ? tags
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean)
-        : [],
-      status: (status as ResourceStatus) || "validated",
+      title,
+      description,
+      categorySlug,
+      resourceType: resolvedType,
+      fileUrl,
+      externalUrl: externalUrl || undefined,
+      fileName,
+      mimeType,
+      fileSizeBytes,
+      authorSource: finalSource,
+      tags,
+      status,
       createdAt: now,
       updatedAt: now,
     };
 
     addResource(resource);
-    return NextResponse.json({ success: true, resource }, { status: 201 });
+    return NextResponse.json({ success: true, resource, storageSource: "local" }, { status: 201 });
   } catch {
     return NextResponse.json(
       { error: "Erreur serveur lors de l'ajout de la ressource." },
@@ -260,12 +349,40 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Identifiant id requis." }, { status: 400 });
     }
 
+    if (isServerSupabaseConfigured()) {
+      try {
+        const supabase = await createServerSupabaseClient();
+        const dbUpdates: Record<string, unknown> = { updated_at: new Date().toISOString() };
+        if (updates.status) dbUpdates.status = updates.status;
+        if (updates.title) dbUpdates.title = updates.title;
+        if (updates.description !== undefined) dbUpdates.description = updates.description;
+        if (updates.categorySlug) dbUpdates.category_slug = updates.categorySlug;
+
+        const { data, error } = await supabase
+          .from("quiz_resources")
+          .update(dbUpdates)
+          .eq("id", id)
+          .select("*")
+          .single();
+
+        if (!error && data) {
+          return NextResponse.json({
+            success: true,
+            resource: mapSupabaseRow(data as Record<string, unknown>),
+            storageSource: "supabase",
+          });
+        }
+      } catch {
+        // Fallback local
+      }
+    }
+
     const updated = updateResource(id, updates);
     if (!updated) {
       return NextResponse.json({ error: "Ressource introuvable." }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, resource: updated });
+    return NextResponse.json({ success: true, resource: updated, storageSource: "local" });
   } catch {
     return NextResponse.json(
       { error: "Erreur lors de la mise à jour de la ressource." },
@@ -283,12 +400,24 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Identifiant id requis." }, { status: 400 });
     }
 
+    if (isServerSupabaseConfigured()) {
+      try {
+        const supabase = await createServerSupabaseClient();
+        const { error } = await supabase.from("quiz_resources").delete().eq("id", id);
+        if (!error) {
+          return NextResponse.json({ success: true, deletedId: id, storageSource: "supabase" });
+        }
+      } catch {
+        // Fallback local
+      }
+    }
+
     const removed = deleteResource(id);
     if (!removed) {
       return NextResponse.json({ error: "Ressource introuvable." }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, deletedId: id });
+    return NextResponse.json({ success: true, deletedId: id, storageSource: "local" });
   } catch {
     return NextResponse.json(
       { error: "Erreur lors de la suppression de la ressource." },

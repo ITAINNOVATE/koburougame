@@ -17,17 +17,39 @@ import {
   Activity,
   FolderOpen,
   Upload,
+  Database,
+  ExternalLink,
+  CheckCircle2,
 } from "lucide-react";
+
+interface SupabaseHealth {
+  configured: boolean;
+  connected: boolean;
+  schemaReady: boolean;
+  projectRef?: string;
+  projectUrl?: string;
+  sqlEditorUrl?: string;
+  tablesReadyCount?: number;
+  tablesTotalCount?: number;
+}
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<any>(null);
+  const [dbHealth, setDbHealth] = useState<SupabaseHealth | null>(null);
 
   useEffect(() => {
     async function loadStats() {
       try {
-        const res = await fetch("/api/admin/stats");
-        const data = await res.json();
-        setStats(data);
+        const [statsRes, healthRes] = await Promise.all([
+          fetch("/api/admin/stats"),
+          fetch("/api/health/supabase"),
+        ]);
+        const [statsData, healthData] = await Promise.all([
+          statsRes.json(),
+          healthRes.json(),
+        ]);
+        setStats(statsData);
+        setDbHealth(healthData);
       } catch (err) {
         console.error("Erreur stats:", err);
       }
@@ -80,6 +102,66 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* STATUT CONNEXION BASE DE DONNÉES SUPABASE */}
+      {dbHealth && (
+        <div
+          className={`p-4 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+            dbHealth.schemaReady
+              ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+              : "bg-amber-50 border-amber-300 text-amber-950"
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-3">
+            <div
+              className={`p-2.5 rounded-xl flex-shrink-0 ${
+                dbHealth.schemaReady
+                  ? "bg-emerald-600 text-white"
+                  : "bg-amber-500 text-white"
+              }`}
+            >
+              <Database className="h-5 w-5" />
+            </div>
+            <div className="text-xs">
+              <div className="font-bold flex flex-wrap items-center gap-1.5">
+                {dbHealth.schemaReady ? (
+                  <>
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <span>Supabase connecté et opérationnel ({dbHealth.projectRef})</span>
+                  </>
+                ) : (
+                  <span>
+                    Supabase connecté ({dbHealth.projectRef}) — Tables SQL à initialiser ({dbHealth.tablesReadyCount ?? 0}/{dbHealth.tablesTotalCount ?? 8})
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] opacity-80 mt-0.5">
+                {dbHealth.schemaReady
+                  ? "Toutes les tables PostgreSQL, politiques RLS et le stockage quiz-resources sont actifs."
+                  : "Exécutez le fichier supabase/setup_complete.sql dans votre SQL Editor Supabase pour créer les tables."}
+              </p>
+            </div>
+          </div>
+
+          {!dbHealth.schemaReady && dbHealth.sqlEditorUrl && (
+            <a
+              href={dbHealth.sqlEditorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-shrink-0"
+            >
+              <Button
+                variant="gold"
+                size="sm"
+                className="text-xs font-bold"
+                rightIcon={<ExternalLink className="h-3.5 w-3.5" />}
+              >
+                Ouvrir SQL Editor Supabase
+              </Button>
+            </a>
+          )}
+        </div>
+      )}
 
       {/* STATS CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

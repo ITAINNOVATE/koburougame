@@ -1,12 +1,31 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+export function getServerSupabaseEnv() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    "";
+
+  return { supabaseUrl, supabaseKey };
+}
+
+export function isServerSupabaseConfigured(): boolean {
+  const { supabaseUrl, supabaseKey } = getServerSupabaseEnv();
+  return (
+    Boolean(supabaseUrl) &&
+    Boolean(supabaseKey) &&
+    !supabaseUrl.includes("koburou-parakou-demo") &&
+    !supabaseUrl.includes("your-project")
+  );
+}
+
 export async function createServerSupabaseClient() {
   const cookieStore = await cookies();
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://koburou-parakou-demo.supabase.co";
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "demo_anon_key";
+  const { supabaseUrl, supabaseKey } = getServerSupabaseEnv();
 
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
+  return createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
