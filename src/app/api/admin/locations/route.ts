@@ -26,6 +26,10 @@ export async function POST(request: Request) {
       riddleHint,
       riddleKeywords,
       pointsReward,
+      missionTitle,
+      missionObjective,
+      missionDifficulty,
+      sourceCredit,
     } = body;
 
     if (!name || !latitude || !longitude || !qrCodeKey) {
@@ -46,12 +50,16 @@ export async function POST(request: Request) {
       latitude: Number(latitude),
       longitude: Number(longitude),
       address: address || "Parakou, Borgou, Bénin",
-      image_url: imageUrl || "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80",
+      image_url: imageUrl || "/images/mystery/place-bio-guera.webp",
       qr_code_key: qrCodeKey.trim().toUpperCase(),
       riddle_hint: riddleHint || "Énigme en cours de rédaction.",
       riddleAnswerKeywords: Array.isArray(riddleKeywords) ? riddleKeywords : [name.toLowerCase()],
       points_reward: Number(pointsReward) || 150,
       is_verified: true,
+      missionTitle: missionTitle || `Découverte : ${name}`,
+      missionObjective: missionObjective || `Validez votre visite de ${name} par GPS, code QR ou énigme.`,
+      missionDifficulty: missionDifficulty || "moyen",
+      sourceCredit: sourceCredit || "Explore Parakou • Administration",
     };
 
     addAdminLocation(newLocation);

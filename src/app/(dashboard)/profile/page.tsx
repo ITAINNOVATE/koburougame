@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { KOBUROU_LEVELS, PARAKOU_DISTRICTS } from "@/types";
 import { KOBUROU_AVATARS, getAvatarById } from "@/lib/avatars";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -94,7 +95,7 @@ export default function ProfilePage() {
       code: "PASSPORT_KOOB",
       name: "Passeport Kobourou",
       desc: "Premiers pas dans la cité",
-      icon: "🧭",
+      icon: "Compass",
       isUnlocked: profile.xp >= 0,
       xpNeeded: 0,
     },
@@ -102,7 +103,7 @@ export default function ProfilePage() {
       code: "CURIEUX_PARAKOU",
       name: "Curieux de Parakou",
       desc: "Avoir atteint le niveau 2",
-      icon: "📍",
+      icon: "MapPin",
       isUnlocked: profile.xp >= 500,
       xpNeeded: 500,
     },
@@ -110,7 +111,7 @@ export default function ProfilePage() {
       code: "PISTEUR_TRADITIONS",
       name: "Pisteur des Traditions",
       desc: "Énigmes de terrain Explore Parakou",
-      icon: "🔍",
+      icon: "Search",
       isUnlocked: profile.xp >= 1500,
       xpNeeded: 1500,
     },
@@ -118,7 +119,7 @@ export default function ProfilePage() {
       code: "FIERTE_BORGOU",
       name: "Fierté du Borgou",
       desc: "Quartier représenté en duel",
-      icon: "🎖️",
+      icon: "Award",
       isUnlocked: profile.xp >= 4000,
       xpNeeded: 4000,
     },
@@ -126,7 +127,7 @@ export default function ProfilePage() {
       code: "GARDIEN_CITE",
       name: "Gardien de la Cité",
       desc: "Maîtrise de l'histoire royale Akpaki",
-      icon: "🛡️",
+      icon: "Shield",
       isUnlocked: profile.xp >= 10000,
       xpNeeded: 10000,
     },
@@ -134,7 +135,7 @@ export default function ProfilePage() {
       code: "ETOILE_SUPREME",
       name: "Étoile Suprême de Parakou",
       desc: "Rang ultime de Légende Kobourou",
-      icon: "👑",
+      icon: "Crown",
       isUnlocked: profile.xp >= 25000,
       xpNeeded: 25000,
     },
@@ -142,15 +143,15 @@ export default function ProfilePage() {
       code: "EXPERT_ARZEKE",
       name: "Prince d'Arzèkè",
       desc: "Score parfait sur le Marché International",
-      icon: "🪙",
+      icon: "Coins",
       isUnlocked: true,
       xpNeeded: 1000,
     },
     {
       code: "CHAMPION_WAGASHI",
       name: "Connaisseur du Wagashi",
-      desc: "Fiches gastronomiques maîtrisées",
-      icon: "🧀",
+      desc: "Quiz gastronomie du Borgou maîtrisé",
+      icon: "Utensils",
       isUnlocked: true,
       xpNeeded: 1200,
     },
@@ -208,11 +209,11 @@ export default function ProfilePage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-end gap-3.5 sm:gap-5 -mt-12 sm:-mt-16 mb-6">
             <div
               className={cn(
-                "w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br flex items-center justify-center text-4xl sm:text-5xl shadow-xl border-4 border-white select-none flex-shrink-0",
+                "w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br flex items-center justify-center shadow-xl border-4 border-white select-none flex-shrink-0 text-white",
                 currentAvatar.bgColor
               )}
             >
-              {currentAvatar.iconSvg}
+              <BrandIcon name={currentAvatar.iconName} className="h-10 w-10 sm:h-12 sm:w-12 text-white" />
             </div>
 
             <div className="space-y-1 min-w-0 w-full">
@@ -281,7 +282,9 @@ export default function ProfilePage() {
                           : "border-gray-200 hover:border-koburou-green-300 bg-white"
                       )}
                     >
-                      <div className="text-3xl mb-1">{av.iconSvg}</div>
+                      <div className={cn("w-10 h-10 rounded-xl bg-gradient-to-br mx-auto mb-1.5 flex items-center justify-center text-white", av.bgColor)}>
+                        <BrandIcon name={av.iconName} className="h-5 w-5 text-white" />
+                      </div>
                       <div className="text-[11px] font-bold text-koburou-green-950 truncate">
                         {av.name}
                       </div>
@@ -466,13 +469,13 @@ export default function ProfilePage() {
               <div className="relative mb-2">
                 <div
                   className={cn(
-                    "w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-sm",
+                    "w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm",
                     badge.isUnlocked
-                      ? "bg-gradient-to-br from-koburou-gold-100 to-amber-100 border border-koburou-gold-300"
-                      : "bg-gray-200 grayscale"
+                      ? "bg-gradient-to-br from-koburou-gold-100 to-amber-100 border border-koburou-gold-300 text-koburou-green-900"
+                      : "bg-gray-200 text-gray-500"
                   )}
                 >
-                  {badge.icon}
+                  <BrandIcon name={badge.icon} className="h-7 w-7" />
                 </div>
                 {!badge.isUnlocked && (
                   <div className="absolute inset-0 flex items-center justify-center">

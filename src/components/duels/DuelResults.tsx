@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { formatXP } from "@/lib/utils";
-import { Swords, Trophy, Sparkles, ArrowRight, Home, RotateCcw } from "lucide-react";
+import { Swords, Trophy, Sparkles, ArrowRight, Home, RotateCcw, Award, Handshake } from "lucide-react";
 
 interface DuelResultsProps {
   duel: any;
@@ -47,8 +47,14 @@ export function DuelResults({ duel, currentUserId }: DuelResultsProps) {
               : "bg-gradient-to-br from-gray-700 to-gray-900"
           }`}
         >
-          <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center text-4xl mx-auto mb-3 border-2 border-white/40 shadow-lg">
-            {isWinner ? "🏆" : isDraw ? "🤝" : "🎖️"}
+          <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-3 border-2 border-white/40 shadow-lg text-white">
+            {isWinner ? (
+              <Trophy className="h-10 w-10" />
+            ) : isDraw ? (
+              <Handshake className="h-10 w-10" />
+            ) : (
+              <Award className="h-10 w-10" />
+            )}
           </div>
 
           <Badge variant="gold" size="sm" className="mb-2">

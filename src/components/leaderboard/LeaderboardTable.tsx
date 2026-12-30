@@ -3,6 +3,7 @@
 import React from "react";
 import { IndividualRank } from "@/app/api/leaderboard/route";
 import { getAvatarById } from "@/lib/avatars";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Badge } from "@/components/ui/Badge";
 import { formatXP } from "@/lib/utils";
 import { Flame, MapPin, Trophy } from "lucide-react";
@@ -33,7 +34,10 @@ export function LeaderboardTable({ ranks, currentUserId }: LeaderboardTableProps
                 Niveau
               </th>
               <th scope="col" className="py-3.5 px-4 text-center hidden sm:table-cell">
-                Série 🔥
+                <span className="inline-flex items-center justify-center gap-1">
+                  <span>Série</span>
+                  <Flame className="h-3.5 w-3.5 text-amber-500" />
+                </span>
               </th>
               <th scope="col" className="py-3.5 pr-6 pl-4 text-right">
                 Points XP
@@ -63,11 +67,11 @@ export function LeaderboardTable({ ranks, currentUserId }: LeaderboardTableProps
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          "w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 shadow-sm",
+                          "w-9 h-9 rounded-xl bg-gradient-to-br flex items-center justify-center flex-shrink-0 shadow-sm text-white",
                           avatar.bgColor
                         )}
                       >
-                        {avatar.iconSvg}
+                        <BrandIcon name={avatar.iconName} className="h-4 w-4 text-white" />
                       </div>
                       <div className="min-w-0">
                         <div className="font-bold text-koburou-green-950 flex items-center gap-1.5">

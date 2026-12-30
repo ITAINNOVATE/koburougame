@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, HelpCircle, MapPin, Swords, User } from "lucide-react";
+import { Home, HelpCircle, Camera, MapPin, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function MobileNav() {
@@ -12,8 +12,8 @@ export function MobileNav() {
   const tabs = [
     { href: "/", label: "Accueil", icon: Home },
     { href: "/quiz", label: "Quiz", icon: HelpCircle },
+    { href: "/mystery", label: "Mystère", icon: Camera },
     { href: "/explore", label: "Explorer", icon: MapPin },
-    { href: "/duels", label: "Duels", icon: Swords },
     { href: "/dashboard", label: "Profil", icon: User },
   ];
 

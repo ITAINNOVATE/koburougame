@@ -78,7 +78,7 @@ export async function POST(request: Request) {
       }
     }
 
-    // 3. VALIDATION ÉNIGME
+    // 3. VALIDATION ÉNIGME (tolérante aux accents et majuscules)
     else if (method === "riddle") {
       if (!userAnswer || typeof userAnswer !== "string") {
         return NextResponse.json(
@@ -87,9 +87,18 @@ export async function POST(request: Request) {
         );
       }
 
-      const cleanAnswer = userAnswer.trim().toLowerCase();
+      const normalize = (str: string) =>
+        str
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/['’\-_.,!?;:()]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+      const cleanAnswer = normalize(userAnswer);
       const isMatch = location.riddleAnswerKeywords.some((kw) =>
-        cleanAnswer.includes(kw.toLowerCase())
+        cleanAnswer.includes(normalize(kw))
       );
 
       if (isMatch) {

@@ -16,7 +16,7 @@ export const ALL_BADGES: GameBadge[] = [
     name: "Passeport Kobourou",
     category: "level",
     description: "Premiers pas dans la communauté des explorateurs de Parakou.",
-    icon: "🧭",
+    icon: "Compass",
     xpRequired: 0,
     conditionDescription: "Création du profil joueur",
   },
@@ -25,7 +25,7 @@ export const ALL_BADGES: GameBadge[] = [
     name: "Curieux de Parakou",
     category: "level",
     description: "La ville commence à vous révéler ses premiers secrets.",
-    icon: "📍",
+    icon: "MapPin",
     xpRequired: 500,
     conditionDescription: "Atteindre 500 XP (Niveau 2)",
   },
@@ -34,7 +34,7 @@ export const ALL_BADGES: GameBadge[] = [
     name: "Pisteur des Traditions",
     category: "level",
     description: "Vous sillonnez monuments et ruelles avec aisance.",
-    icon: "🔍",
+    icon: "Search",
     xpRequired: 1500,
     conditionDescription: "Atteindre 1 500 XP (Niveau 3)",
   },
@@ -43,7 +43,7 @@ export const ALL_BADGES: GameBadge[] = [
     name: "Fierté du Borgou",
     category: "level",
     description: "Porte-voix émérite de l'histoire et des saveurs locales.",
-    icon: "🎖️",
+    icon: "Award",
     xpRequired: 4000,
     conditionDescription: "Atteindre 4 000 XP (Niveau 4)",
   },
@@ -52,7 +52,7 @@ export const ALL_BADGES: GameBadge[] = [
     name: "Gardien de la Cité",
     category: "level",
     description: "Connaissance pointue des rois, arts et mystères de la ville.",
-    icon: "🛡️",
+    icon: "Shield",
     xpRequired: 10000,
     conditionDescription: "Atteindre 10 000 XP (Niveau 5)",
   },
@@ -61,7 +61,7 @@ export const ALL_BADGES: GameBadge[] = [
     name: "Étoile Suprême de Parakou",
     category: "level",
     description: "L'encyclopédie vivante et l'élite incontournable du jeu.",
-    icon: "👑",
+    icon: "Crown",
     xpRequired: 25000,
     conditionDescription: "Atteindre 25 000 XP (Niveau 6)",
   },
@@ -70,7 +70,7 @@ export const ALL_BADGES: GameBadge[] = [
     name: "Prince d'Arzèkè",
     category: "quiz",
     description: "Score parfait obtenu sur le grand marché international.",
-    icon: "🪙",
+    icon: "Coins",
     xpRequired: 1000,
     conditionDescription: "100% de bonnes réponses sur le quiz Marché Arzèkè",
   },
@@ -79,7 +79,7 @@ export const ALL_BADGES: GameBadge[] = [
     name: "Connaisseur du Wagashi",
     category: "special",
     description: "Toutes les subtilités de la gastronomie du Borgou maîtrisées.",
-    icon: "🧀",
+    icon: "Utensils",
     xpRequired: 1200,
     conditionDescription: "Réussir 3 parties en catégorie Gastronomie",
   },
@@ -88,7 +88,7 @@ export const ALL_BADGES: GameBadge[] = [
     name: "Flamme du Borgou",
     category: "streak",
     description: "Une fidélité sans faille à la cité des Kobourou.",
-    icon: "🔥",
+    icon: "Flame",
     xpRequired: 500,
     conditionDescription: "Jouer 5 jours consécutifs (streak)",
   },
@@ -111,7 +111,6 @@ export function checkUnlockedBadges(profile: UserProfile): GameBadge[] {
     if (badge.code === "FLAMME_KOBOUROU") {
       return profile.streak_days >= 5;
     }
-    // Pour les autres badges spécifiques
     return profile.xp >= badge.xpRequired;
   });
 }

@@ -34,18 +34,8 @@ export default function HomePage() {
       badge: "Mode Solo & Chrono",
     },
     {
-      title: "Explore Parakou",
-      description: "Véritable carte interactive de Parakou. Partez sur les traces des monuments emblématiques par GPS ou énigmes QR code.",
-      icon: MapPin,
-      href: "/explore",
-      color: "from-amber-500 to-amber-700",
-      accent: "text-amber-600",
-      bgLight: "bg-amber-50",
-      badge: "Terrain & Énigmes",
-    },
-    {
       title: "Photo Mystère",
-      description: "Une image authentique d'un monument ou d'un artisanat de Parakou se dévoile peu à peu. Serez-vous le plus rapide à l'identifier ?",
+      description: "Une vraie photographie de Parakou se dévoile tuile par tuile. Serez-vous le plus rapide à reconnaître le lieu, monument ou produit ?",
       icon: Camera,
       href: "/mystery",
       color: "from-teal-600 to-cyan-700",
@@ -54,14 +44,14 @@ export default function HomePage() {
       badge: "Observation & Rapidité",
     },
     {
-      title: "Culture & Savoirs",
-      description: "Plongez dans la gastronomie locale (Wagashi, Koba), les proverbes et expressions Bariba / Dendi, et les métiers d'artisanat.",
-      icon: BookOpen,
-      href: "/culture",
-      color: "from-orange-600 to-amber-700",
-      accent: "text-orange-600",
-      bgLight: "bg-orange-50",
-      badge: "Patrimoine Vivant",
+      title: "Explore Parakou",
+      description: "Carte interactive et missions d'exploration de Parakou. Validez vos découvertes sur le terrain par GPS, QR code ou énigmes.",
+      icon: MapPin,
+      href: "/explore",
+      color: "from-amber-500 to-amber-700",
+      accent: "text-amber-600",
+      bgLight: "bg-amber-50",
+      badge: "Carte & Missions",
     },
     {
       title: "Duels Multijoueur",
@@ -83,6 +73,16 @@ export default function HomePage() {
       bgLight: "bg-yellow-50",
       badge: "Compétition Saine",
     },
+    {
+      title: "Tournois Officiels",
+      description: "Rejoignez les compétitions inter-quartiers et inter-établissements de Parakou pour remporter des distinctions d'honneur.",
+      icon: Award,
+      href: "/tournaments",
+      color: "from-emerald-700 to-teal-800",
+      accent: "text-emerald-700",
+      bgLight: "bg-emerald-50",
+      badge: "Défis Collectifs",
+    },
   ];
 
   return (
@@ -95,7 +95,7 @@ export default function HomePage() {
         <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-koburou-green-400/20 blur-3xl pointer-events-none" />
 
         <div className="relative max-w-5xl mx-auto text-center space-y-6">
-          {/* Logo officiel KOBUROU GAME (sans fond, contour blanc lumineux) */}
+          {/* Logo officiel KOBUROU GAME agrandi (sans fond, contour blanc lumineux) */}
           <div className="flex justify-center">
             <Image
               src="/images/logos/koburou-logo-transparent.png"
@@ -103,8 +103,8 @@ export default function HomePage() {
               width={960}
               height={320}
               priority
-              sizes="(max-width: 640px) 260px, 340px"
-              className="h-16 sm:h-24 w-auto object-contain drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
+              sizes="(max-width: 640px) 300px, 420px"
+              className="h-24 sm:h-32 w-auto object-contain drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
             />
           </div>
 

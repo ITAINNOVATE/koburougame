@@ -32,23 +32,23 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/explore" className="hover:text-koburou-gold-300 transition">
-                  Explore Parakou (Carte & Missions)
-                </Link>
-              </li>
-              <li>
                 <Link href="/mystery" className="hover:text-koburou-gold-300 transition">
                   Photo Mystère
                 </Link>
               </li>
               <li>
-                <Link href="/culture" className="hover:text-koburou-gold-300 transition">
-                  Culture & Savoirs du Borgou
+                <Link href="/explore" className="hover:text-koburou-gold-300 transition">
+                  Explore Parakou (Carte & Missions)
                 </Link>
               </li>
               <li>
                 <Link href="/duels" className="hover:text-koburou-gold-300 transition">
                   Duels Multijoueur
+                </Link>
+              </li>
+              <li>
+                <Link href="/tournaments" className="hover:text-koburou-gold-300 transition">
+                  Tournois Officiels
                 </Link>
               </li>
             </ul>
@@ -66,9 +66,14 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-koburou-gold-300 transition">
-                  À propos du projet
-                </Link>
+                <a
+                  href="https://exploreparakou.vercel.app/culture.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-koburou-gold-300 transition"
+                >
+                  Portail Culture Explore Parakou
+                </a>
               </li>
               <li>
                 <Link href="/admin" className="hover:text-koburou-gold-300 transition">

@@ -62,8 +62,8 @@ export function QuizResults({
       <Card className="border-koburou-green-900/15 shadow-2xl overflow-hidden">
         {/* En-tête festif */}
         <div className="bg-gradient-to-br from-koburou-green-900 via-koburou-green-800 to-koburou-green-950 text-white p-8 text-center relative">
-          <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-koburou-gold-400 to-amber-600 flex items-center justify-center text-4xl shadow-gold-glow mx-auto mb-4 border-2 border-white/40">
-            {isGreatScore ? "🏆" : "🎖️"}
+          <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-koburou-gold-400 to-amber-600 flex items-center justify-center text-koburou-green-950 shadow-gold-glow mx-auto mb-4 border-2 border-white/40">
+            {isGreatScore ? <Trophy className="h-10 w-10" /> : <Award className="h-10 w-10" />}
           </div>
 
           <Badge variant="gold" size="sm" className="mb-2">

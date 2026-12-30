@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { ExplorePlace } from "@/lib/explore/locations-data";
 import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { formatXP } from "@/lib/utils";
 import { 
   MapPin, 
   Sparkles, 
@@ -17,7 +16,6 @@ import {
   AlertCircle,
   Navigation
 } from "lucide-react";
-import confetti from "canvas-confetti";
 
 interface LocationModalProps {
   location: ExplorePlace | null;
@@ -25,6 +23,7 @@ interface LocationModalProps {
   onClose: () => void;
   isDiscovered: boolean;
   onUnlockSuccess: (locationId: string, points: number) => void;
+  initialTab?: "details" | "gps" | "qr" | "riddle";
 }
 
 export function LocationModal({
@@ -33,12 +32,22 @@ export function LocationModal({
   onClose,
   isDiscovered,
   onUnlockSuccess,
+  initialTab = "details",
 }: LocationModalProps) {
-  const [activeTab, setActiveTab] = useState<"details" | "gps" | "qr" | "riddle">("details");
+  const [activeTab, setActiveTab] = useState<"details" | "gps" | "qr" | "riddle">(initialTab);
   const [qrCodeInput, setQrCodeInput] = useState("");
   const [riddleAnswer, setRiddleAnswer] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ text: string; isError: boolean } | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab(isDiscovered ? "details" : initialTab);
+      setStatusMessage(null);
+      setQrCodeInput("");
+      setRiddleAnswer("");
+    }
+  }, [isOpen, location?.id, initialTab, isDiscovered]);
 
   if (!location) return null;
 
@@ -157,9 +166,9 @@ export function LocationModal({
   };
 
   const triggerConfetti = () => {
-    try {
-      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-    } catch (e) {}
+    import("canvas-confetti")
+      .then((mod) => mod.default({ particleCount: 70, spread: 60, origin: { y: 0.6 } }))
+      .catch(() => {});
   };
 
   return (

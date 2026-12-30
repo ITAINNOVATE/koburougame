@@ -52,10 +52,10 @@ export function KoburouLogo({
 
   // Ratio officiel 3:1 (960x320 transparent / 1200x400 fond blanc)
   const heightClasses = {
-    sm: "h-9 sm:h-10",
-    md: "h-11 sm:h-12",
-    lg: "h-14 sm:h-16",
-    xl: "h-20 sm:h-24",
+    sm: "h-11 sm:h-12",
+    md: "h-14 sm:h-16",
+    lg: "h-16 sm:h-20",
+    xl: "h-24 sm:h-32",
   }[size];
 
   const src = withBackground

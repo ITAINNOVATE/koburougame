@@ -5,6 +5,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { getAvatarById } from "@/lib/avatars";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Swords, Copy, Check, Users, Sparkles, MapPin } from "lucide-react";
 
 interface DuelLobbyProps {
@@ -65,8 +66,8 @@ export function DuelLobby({ duel, currentUserId }: DuelLobbyProps) {
         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100 items-center">
           {/* Joueur 1 (Créateur) */}
           <div className="p-3 rounded-2xl bg-white border border-gray-200 flex flex-col items-center text-center space-y-1">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-koburou-green-700 to-koburou-green-900 text-2xl flex items-center justify-center shadow-sm">
-              {creatorAvatar.iconSvg}
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-koburou-green-700 to-koburou-green-900 flex items-center justify-center shadow-sm text-white">
+              <BrandIcon name={creatorAvatar.iconName} className="h-6 w-6 text-white" />
             </div>
             <div className="font-bold text-xs text-koburou-green-950 truncate max-w-full px-1">
               {duel.creator.username}
@@ -83,8 +84,8 @@ export function DuelLobby({ duel, currentUserId }: DuelLobbyProps) {
           <div className="p-3 rounded-2xl border flex flex-col items-center text-center space-y-1 bg-gray-50/70 border-dashed border-gray-300 min-w-0">
             {duel.opponent && opponentAvatar ? (
               <>
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-600 to-amber-800 text-2xl flex items-center justify-center shadow-sm text-white">
-                  {opponentAvatar.iconSvg}
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center shadow-sm text-white">
+                  <BrandIcon name={opponentAvatar.iconName} className="h-6 w-6 text-white" />
                 </div>
                 <div className="font-bold text-xs text-koburou-green-950 truncate max-w-full px-1">
                   {duel.opponent.username}

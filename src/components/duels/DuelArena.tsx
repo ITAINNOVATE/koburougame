@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { getAvatarById } from "@/lib/avatars";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { formatXP } from "@/lib/utils";
 import { Swords, Flame, Sparkles, Check, AlertCircle } from "lucide-react";
 
@@ -89,8 +90,8 @@ export function DuelArena({ duel, currentUserId, onAnswerSubmit }: DuelArenaProp
       <div className="rounded-3xl bg-koburou-dark-950 text-white p-3.5 sm:p-6 shadow-xl border border-gray-800 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
         {/* Vous */}
         <div className="flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-3 min-w-0 text-center sm:text-left">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-koburou-green-600 to-koburou-green-900 flex items-center justify-center text-xl sm:text-2xl shadow-sm border border-emerald-400 flex-shrink-0">
-            {myAvatar.iconSvg}
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-koburou-green-600 to-koburou-green-900 flex items-center justify-center shadow-sm border border-emerald-400 flex-shrink-0 text-white">
+            <BrandIcon name={myAvatar.iconName} className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
           </div>
           <div className="min-w-0 w-full">
             <div className="font-bold text-xs sm:text-sm text-white flex items-center justify-center sm:justify-start gap-1">
@@ -134,8 +135,8 @@ export function DuelArena({ duel, currentUserId, onAnswerSubmit }: DuelArenaProp
               {formatXP(opp?.score || 0)} pts
             </div>
           </div>
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-600 to-red-800 flex items-center justify-center text-xl sm:text-2xl shadow-sm border border-amber-400 flex-shrink-0">
-            {oppAvatar.iconSvg}
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-600 to-red-800 flex items-center justify-center shadow-sm border border-amber-400 flex-shrink-0 text-white">
+            <BrandIcon name={oppAvatar.iconName} className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
           </div>
         </div>
       </div>

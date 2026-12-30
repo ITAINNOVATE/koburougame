@@ -6,14 +6,13 @@ import { usePathname } from "next/navigation";
 import { KoburouLogo } from "@/components/brand/KoburouLogo";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/context/AuthContext";
-import { getAvatarById } from "@/lib/avatars";
+import { AvatarIcon } from "@/components/ui/BrandIcon";
 import { formatXP, cn } from "@/lib/utils";
 import {
   Sparkles,
   MapPin,
   HelpCircle,
   Camera,
-  BookOpen,
   Swords,
   Trophy,
   User,
@@ -27,8 +26,6 @@ export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { profile, isAuthenticated } = useAuth();
-
-  const userAvatar = profile ? getAvatarById(profile.avatar_url || "guerrier-bariba") : null;
 
   // Fermer le menu mobile lors d'un changement de page
   useEffect(() => {
@@ -49,9 +46,8 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/quiz", label: "Quiz Kobourou", icon: HelpCircle },
-    { href: "/explore", label: "Explore Parakou", icon: MapPin },
     { href: "/mystery", label: "Photo Mystère", icon: Camera },
-    { href: "/culture", label: "Culture & Savoirs", icon: BookOpen },
+    { href: "/explore", label: "Explore Parakou", icon: MapPin },
     { href: "/duels", label: "Duels", icon: Swords },
     { href: "/leaderboard", label: "Classements", icon: Trophy },
   ];
@@ -63,8 +59,8 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-koburou-green-900/10 bg-white/95 backdrop-blur-md shadow-sm pt-safe">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2">
-        {/* Logo adaptatif (sans fond) */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[76px] sm:h-[88px] flex items-center justify-between gap-2">
+        {/* Logo officiel agrandi (sans fond) */}
         <div className="min-w-0 flex-shrink-0">
           <div className="sm:hidden">
             <KoburouLogo size="sm" variant="full" priority />
@@ -104,8 +100,8 @@ export function Navbar() {
               href="/dashboard"
               className="flex items-center gap-2.5 p-1.5 pr-3 rounded-2xl bg-koburou-sand-100 border border-koburou-sand-300 hover:border-koburou-gold-400 transition"
             >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-koburou-green-700 to-koburou-green-900 flex items-center justify-center text-sm shadow-sm select-none">
-                {userAvatar?.iconSvg || "👑"}
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-koburou-green-700 to-koburou-green-900 flex items-center justify-center shadow-sm select-none">
+                <AvatarIcon avatarId={profile.avatar_url} className="h-4 w-4 text-koburou-gold-300" />
               </div>
               <div className="flex flex-col text-left leading-none">
                 <span className="text-xs font-bold text-koburou-green-950 max-w-[110px] truncate">
@@ -139,7 +135,7 @@ export function Navbar() {
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-koburou-sand-100 border border-koburou-sand-300 text-xs font-extrabold text-koburou-gold-700"
               aria-label="Mon tableau de bord"
             >
-              <span className="text-sm leading-none">{userAvatar?.iconSvg || "👑"}</span>
+              <AvatarIcon avatarId={profile.avatar_url} className="h-3.5 w-3.5 text-koburou-green-800" />
               <span className="font-sans">{formatXP(profile.xp)}</span>
             </Link>
           )}
@@ -164,7 +160,7 @@ export function Navbar() {
       {/* Backdrop mobile pour fermer au clic extérieur */}
       {mobileMenuOpen && (
         <div
-          className="lg:hidden fixed inset-0 top-16 sm:top-[72px] bg-koburou-dark-950/50 backdrop-blur-sm z-30"
+          className="lg:hidden fixed inset-0 top-[76px] sm:top-[88px] bg-koburou-dark-950/50 backdrop-blur-sm z-30"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
@@ -201,8 +197,8 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-3 p-3 rounded-2xl bg-koburou-sand-100 border border-koburou-sand-300"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-koburou-green-700 to-koburou-green-900 flex items-center justify-center text-xl flex-shrink-0">
-                    {userAvatar?.iconSvg}
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-koburou-green-700 to-koburou-green-900 flex items-center justify-center flex-shrink-0">
+                    <AvatarIcon avatarId={profile.avatar_url} className="h-5 w-5 text-koburou-gold-300" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-koburou-green-950 truncate">

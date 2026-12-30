@@ -3,6 +3,7 @@
 import React from "react";
 import { IndividualRank } from "@/app/api/leaderboard/route";
 import { getAvatarById } from "@/lib/avatars";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Badge } from "@/components/ui/Badge";
 import { formatXP } from "@/lib/utils";
 import { Crown, Sparkles, Flame, MapPin } from "lucide-react";
@@ -30,8 +31,8 @@ export function PodiumCard({ topThree }: PodiumCardProps) {
         {/* 2ÈME PLACE (ARGENT) */}
         <div className="flex flex-col items-center text-center order-1 min-w-0">
           <div className="relative mb-2">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-slate-200 to-gray-400 flex items-center justify-center text-2xl sm:text-4xl shadow-md border-2 border-white select-none">
-              {secondAvatar.iconSvg}
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-slate-500 to-slate-700 flex items-center justify-center shadow-md border-2 border-white select-none text-white">
+              <BrandIcon name={secondAvatar.iconName} className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
             </div>
             <span className="absolute -bottom-2 inset-x-0 mx-auto w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-300 text-slate-800 font-extrabold text-[11px] sm:text-xs flex items-center justify-center border border-white shadow-sm">
               2
@@ -62,8 +63,8 @@ export function PodiumCard({ topThree }: PodiumCardProps) {
             {/* Couronne dorée */}
             <Crown className="h-5 w-5 sm:h-8 sm:w-8 text-koburou-gold-500 drop-shadow-md mx-auto -mb-1 animate-bounce" />
 
-            <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-koburou-gold-400 to-amber-600 flex items-center justify-center text-3xl sm:text-5xl shadow-gold-glow border-4 border-white select-none">
-              {firstAvatar.iconSvg}
+            <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-koburou-gold-400 to-amber-600 flex items-center justify-center shadow-gold-glow border-4 border-white select-none text-koburou-green-950">
+              <BrandIcon name={firstAvatar.iconName} className="h-8 w-8 sm:h-12 sm:w-12 text-koburou-green-950" />
             </div>
             <span className="absolute -bottom-2 inset-x-0 mx-auto w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-koburou-gold-500 text-koburou-dark-900 font-black text-xs sm:text-sm flex items-center justify-center border-2 border-white shadow-md">
               1
@@ -94,8 +95,8 @@ export function PodiumCard({ topThree }: PodiumCardProps) {
         {/* 3ÈME PLACE (BRONZE) */}
         <div className="flex flex-col items-center text-center order-3 min-w-0">
           <div className="relative mb-2">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-700 to-amber-900 flex items-center justify-center text-2xl sm:text-4xl shadow-md border-2 border-white select-none text-white">
-              {thirdAvatar.iconSvg}
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-700 to-amber-900 flex items-center justify-center shadow-md border-2 border-white select-none text-white">
+              <BrandIcon name={thirdAvatar.iconName} className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
             </div>
             <span className="absolute -bottom-2 inset-x-0 mx-auto w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-amber-800 text-amber-100 font-extrabold text-[11px] sm:text-xs flex items-center justify-center border border-white shadow-sm">
               3

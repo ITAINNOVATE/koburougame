@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { UserProfile, KOBUROU_LEVELS } from "@/types";
 import { getAvatarById } from "@/lib/avatars";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
@@ -48,11 +49,11 @@ export function PlayerCard({ profile }: PlayerCardProps) {
           <div className="relative group flex-shrink-0">
             <div
               className={cn(
-                "w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br flex items-center justify-center text-3xl sm:text-5xl shadow-lg border-2 border-koburou-gold-400 select-none",
+                "w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br flex items-center justify-center shadow-lg border-2 border-koburou-gold-400 select-none text-white",
                 avatar.bgColor
               )}
             >
-              {avatar.iconSvg}
+              <BrandIcon name={avatar.iconName} className="h-8 w-8 sm:h-12 sm:w-12 text-white" />
             </div>
             <div className="absolute -bottom-2 -right-2 bg-koburou-gold-500 text-koburou-dark-900 font-extrabold text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full shadow-md font-sans">
               Niv. {currentLevel.levelNumber}

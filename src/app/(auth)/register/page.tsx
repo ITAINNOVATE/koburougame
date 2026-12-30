@@ -9,6 +9,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Badge } from "@/components/ui/Badge";
 import { KoburouLogo } from "@/components/brand/KoburouLogo";
 import { KOBUROU_AVATARS } from "@/lib/avatars";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { PARAKOU_DISTRICTS } from "@/types";
 import { 
   User, 
@@ -142,11 +143,11 @@ export default function RegisterPage() {
                       >
                         <div
                           className={cn(
-                            "w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center text-2xl mb-2 shadow-inner",
+                            "w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center mb-2 shadow-inner text-white",
                             avatar.bgColor
                           )}
                         >
-                          {avatar.iconSvg}
+                          <BrandIcon name={avatar.iconName} className="h-6 w-6 text-white" />
                         </div>
                         <div className="font-bold text-xs text-koburou-green-950">
                           {avatar.name}

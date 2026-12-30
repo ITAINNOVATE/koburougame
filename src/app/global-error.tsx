@@ -12,7 +12,11 @@ export default function GlobalError({
     <html lang="fr">
       <body className="min-h-screen flex items-center justify-center bg-[#FCFBF7] text-[#0E1522] p-4 font-sans">
         <div className="max-w-md w-full rounded-3xl bg-white border border-emerald-900/10 shadow-xl p-8 text-center space-y-5">
-          <div className="text-4xl">🛡️</div>
+          <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+            </svg>
+          </div>
           <h1 className="text-2xl font-extrabold text-emerald-950">
             KOBUROU GAME — Récupération rapide
           </h1>

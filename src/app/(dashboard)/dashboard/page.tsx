@@ -14,8 +14,8 @@ import {
   HelpCircle, 
   MapPin, 
   Camera, 
-  BookOpen, 
   Swords, 
+  Crown,
   Target, 
   Sparkles, 
   ArrowRight,
@@ -29,8 +29,8 @@ export default function DashboardPage() {
     return (
       <div className="min-h-[75vh] flex items-center justify-center p-4 bg-koburou-pattern">
         <Card className="max-w-md w-full text-center p-8 border-koburou-green-900/15 shadow-xl">
-          <div className="w-16 h-16 rounded-2xl bg-koburou-green-100 text-koburou-green-800 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
-            👑
+          <div className="w-16 h-16 rounded-2xl bg-koburou-green-100 text-koburou-green-800 flex items-center justify-center mx-auto mb-4">
+            <Crown className="h-8 w-8 text-koburou-green-800" />
           </div>
           <CardTitle className="text-2xl font-bold font-display text-koburou-green-950">
             Bienvenue sur votre Espace Joueur
@@ -68,34 +68,26 @@ export default function DashboardPage() {
   const quickModes = [
     {
       title: "Quiz Kobourou",
-      desc: "Histoire & Culture",
+      desc: "Histoire & Parakou",
       href: "/quiz",
       icon: HelpCircle,
       color: "bg-emerald-50 text-emerald-700 border-emerald-200",
       btnVariant: "primary" as const,
     },
     {
-      title: "Explore Parakou",
-      desc: "Carte & Lieux GPS",
-      href: "/explore",
-      icon: MapPin,
-      color: "bg-amber-50 text-amber-700 border-amber-200",
-      btnVariant: "gold" as const,
-    },
-    {
       title: "Photo Mystère",
-      desc: "Révélation d'images",
+      desc: "Photos réelles à deviner",
       href: "/mystery",
       icon: Camera,
       color: "bg-teal-50 text-teal-700 border-teal-200",
-      btnVariant: "outline" as const,
+      btnVariant: "gold" as const,
     },
     {
-      title: "Culture Borgou",
-      desc: "Gastronomie & Langues",
-      href: "/culture",
-      icon: BookOpen,
-      color: "bg-orange-50 text-orange-700 border-orange-200",
+      title: "Explore Parakou",
+      desc: "Carte & Missions",
+      href: "/explore",
+      icon: MapPin,
+      color: "bg-amber-50 text-amber-700 border-amber-200",
       btnVariant: "outline" as const,
     },
     {
@@ -104,6 +96,14 @@ export default function DashboardPage() {
       href: "/duels",
       icon: Swords,
       color: "bg-rose-50 text-rose-700 border-rose-200",
+      btnVariant: "outline" as const,
+    },
+    {
+      title: "Classements",
+      desc: "Quartiers & Écoles",
+      href: "/leaderboard",
+      icon: Trophy,
+      color: "bg-yellow-50 text-yellow-700 border-yellow-200",
       btnVariant: "outline" as const,
     },
   ];
