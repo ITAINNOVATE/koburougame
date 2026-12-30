@@ -7,7 +7,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { formatXP } from "@/lib/utils";
 import { Swords, Trophy, Sparkles, ArrowRight, Home, RotateCcw } from "lucide-react";
-import confetti from "canvas-confetti";
 
 interface DuelResultsProps {
   duel: any;
@@ -23,11 +22,17 @@ export function DuelResults({ duel, currentUserId }: DuelResultsProps) {
   const isDraw = duel.winnerId === "draw";
 
   useEffect(() => {
-    if (isWinner) {
-      try {
-        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
-      } catch (e) {}
-    }
+    if (!isWinner) return;
+    let active = true;
+    import("canvas-confetti")
+      .then((mod) => {
+        if (!active) return;
+        mod.default({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [isWinner]);
 
   return (

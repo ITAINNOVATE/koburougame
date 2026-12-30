@@ -16,7 +16,6 @@ import {
   Award,
   Home
 } from "lucide-react";
-import confetti from "canvas-confetti";
 
 interface QuizResultsProps {
   categoryName: string;
@@ -40,13 +39,20 @@ export function QuizResults({
   const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
 
   useEffect(() => {
-    try {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-      });
-    } catch (e) {}
+    let active = true;
+    import("canvas-confetti")
+      .then((mod) => {
+        if (!active) return;
+        mod.default({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 },
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const isGreatScore = accuracy >= 80;

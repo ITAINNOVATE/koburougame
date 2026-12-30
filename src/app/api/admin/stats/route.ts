@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAllAdminQuestions, ADMIN_LOCATIONS, ADMIN_REPORTS } from "@/lib/admin/admin-store";
 import { getAllResources } from "@/lib/admin/resources-store";
 import { createServerSupabaseClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
+import { withTimeout } from "@/lib/supabase/timeout";
 
 export async function GET() {
   try {
@@ -20,14 +21,17 @@ export async function GET() {
     if (isServerSupabaseConfigured()) {
       try {
         const supabase = await createServerSupabaseClient();
-        const [profRes, qRes, resRes, locRes, repRes, sessRes] = await Promise.all([
-          supabase.from("profiles").select("id", { count: "exact", head: true }),
-          supabase.from("questions").select("id", { count: "exact", head: true }),
-          supabase.from("quiz_resources").select("id", { count: "exact", head: true }),
-          supabase.from("locations").select("id", { count: "exact", head: true }),
-          supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
-          supabase.from("game_sessions").select("id", { count: "exact", head: true }),
-        ]);
+        const [profRes, qRes, resRes, locRes, repRes, sessRes] = await withTimeout(
+          Promise.all([
+            supabase.from("profiles").select("id", { count: "exact", head: true }),
+            supabase.from("questions").select("id", { count: "exact", head: true }),
+            supabase.from("quiz_resources").select("id", { count: "exact", head: true }),
+            supabase.from("locations").select("id", { count: "exact", head: true }),
+            supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
+            supabase.from("game_sessions").select("id", { count: "exact", head: true }),
+          ]),
+          2500
+        );
 
         if (!profRes.error && !qRes.error) {
           dbMode = "supabase";

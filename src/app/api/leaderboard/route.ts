@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
+import { withTimeout } from "@/lib/supabase/timeout";
 import { PARAKOU_DISTRICTS } from "@/types";
 
 export interface IndividualRank {
@@ -246,69 +247,86 @@ const DEFAULT_SCHOOL_LEADERBOARD: SchoolRank[] = [
   },
 ];
 
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120",
+};
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const type = searchParams.get("type") || "individual";
   const period = searchParams.get("period") || "all";
 
-  try {
-    const supabase = await createServerSupabaseClient();
-
-    if (type === "district") {
-      return NextResponse.json({
+  if (type === "district") {
+    return NextResponse.json(
+      {
         type: "district",
         period,
         data: DEFAULT_DISTRICT_LEADERBOARD,
-      });
-    }
+      },
+      { headers: CACHE_HEADERS }
+    );
+  }
 
-    if (type === "school") {
-      return NextResponse.json({
+  if (type === "school") {
+    return NextResponse.json(
+      {
         type: "school",
         period,
         data: DEFAULT_SCHOOL_LEADERBOARD,
-      });
-    }
-
-    // Individual
-    const { data: dbProfiles, error } = await supabase
-      .from("profiles")
-      .select("id, username, avatar_url, district, school_or_org, xp, level, games_played, total_victories, streak_days")
-      .order("xp", { ascending: false })
-      .limit(50);
-
-    if (dbProfiles && dbProfiles.length > 0 && !error) {
-      const ranked: IndividualRank[] = dbProfiles.map((p, idx) => ({
-        rank: idx + 1,
-        id: p.id,
-        username: p.username,
-        avatar_url: p.avatar_url || "guerrier-bariba",
-        district: p.district || "Parakou",
-        school_or_org: p.school_or_org || undefined,
-        xp: p.xp,
-        level: p.level,
-        games_played: p.games_played,
-        total_victories: p.total_victories,
-        streak_days: p.streak_days,
-      }));
-
-      return NextResponse.json({
-        type: "individual",
-        period,
-        data: ranked,
-      });
-    }
-
-    return NextResponse.json({
-      type: "individual",
-      period,
-      data: DEFAULT_INDIVIDUAL_LEADERBOARD,
-    });
-  } catch (err) {
-    return NextResponse.json({
-      type: "individual",
-      period,
-      data: DEFAULT_INDIVIDUAL_LEADERBOARD,
-    });
+      },
+      { headers: CACHE_HEADERS }
+    );
   }
+
+  if (isServerSupabaseConfigured()) {
+    try {
+      const supabase = await createServerSupabaseClient();
+      const { data: dbProfiles, error } = await withTimeout(
+        supabase
+          .from("profiles")
+          .select(
+            "id, username, avatar_url, district, school_or_org, xp, level, games_played, total_victories, streak_days"
+          )
+          .order("xp", { ascending: false })
+          .limit(50),
+        2500
+      );
+
+      if (dbProfiles && dbProfiles.length > 0 && !error) {
+        const ranked: IndividualRank[] = dbProfiles.map((p, idx) => ({
+          rank: idx + 1,
+          id: p.id,
+          username: p.username,
+          avatar_url: p.avatar_url || "guerrier-bariba",
+          district: p.district || "Parakou",
+          school_or_org: p.school_or_org || undefined,
+          xp: p.xp,
+          level: p.level,
+          games_played: p.games_played,
+          total_victories: p.total_victories,
+          streak_days: p.streak_days,
+        }));
+
+        return NextResponse.json(
+          {
+            type: "individual",
+            period,
+            data: ranked,
+          },
+          { headers: CACHE_HEADERS }
+        );
+      }
+    } catch {
+      // Fallback immédiat en cas de lenteur réseau
+    }
+  }
+
+  return NextResponse.json(
+    {
+      type: "individual",
+      period,
+      data: DEFAULT_INDIVIDUAL_LEADERBOARD,
+    },
+    { headers: CACHE_HEADERS }
+  );
 }

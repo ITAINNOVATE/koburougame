@@ -19,7 +19,6 @@ import {
   Lightbulb,
   AlertCircle
 } from "lucide-react";
-import confetti from "canvas-confetti";
 import { cn } from "@/lib/utils";
 
 export default function MysteryPhotoPage() {
@@ -36,6 +35,7 @@ export default function MysteryPhotoPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorFeedback, setErrorFeedback] = useState("");
   const [scoreWon, setScoreWon] = useState(0);
+  const [imgError, setImgError] = useState(false);
 
   // Dévoiler automatiquement 2 tuiles aléatoires au démarrage pour donner une amorce
   useEffect(() => {
@@ -44,16 +44,22 @@ export default function MysteryPhotoPage() {
     setGuessInput("");
     setIsSuccess(false);
     setErrorFeedback("");
+    setImgError(false);
   }, [currentIndex]);
 
   // Calcul dynamique des points restants
   const currentPoints = Math.max(
-    challenge.basePoints - (unveiledTiles.length * 10) - (unlockedHints.length * 20),
+    challenge.basePoints - unveiledTiles.length * 10 - unlockedHints.length * 20,
     50
   );
 
-  const handleUnveilTile = () => {
+  const handleUnveilTile = (specificIndex?: number) => {
     if (unveiledTiles.length >= totalTiles || isSuccess) return;
+
+    if (typeof specificIndex === "number" && !unveiledTiles.includes(specificIndex)) {
+      setUnveiledTiles((prev) => [...prev, specificIndex]);
+      return;
+    }
 
     const remaining = Array.from({ length: totalTiles }, (_, i) => i).filter(
       (idx) => !unveiledTiles.includes(idx)
@@ -88,9 +94,9 @@ export default function MysteryPhotoPage() {
       // Révéler toutes les tuiles
       setUnveiledTiles(Array.from({ length: totalTiles }, (_, i) => i));
 
-      try {
-        confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
-      } catch (e) {}
+      import("canvas-confetti")
+        .then((mod) => mod.default({ particleCount: 80, spread: 70, origin: { y: 0.6 } }))
+        .catch(() => {});
 
       // Enregistrer l'XP
       if (profile) {
@@ -147,13 +153,22 @@ export default function MysteryPhotoPage() {
         {/* Cadre de l'image mystère */}
         <div className="space-y-3 max-w-md mx-auto w-full md:max-w-none">
           <div className="relative w-full aspect-square rounded-3xl overflow-hidden border-4 border-koburou-green-900/20 shadow-2xl bg-black">
-            {/* Image réelle de Parakou */}
-            <Image
-              src={challenge.imageUrl}
-              alt="Photo Mystère"
-              fill
-              className="object-cover"
-            />
+            {/* Image réelle de Parakou avec fallback anti-crash si hors-ligne */}
+            {imgError ? (
+              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-koburou-green-900 to-koburou-green-950 text-koburou-gold-300 p-6 text-center">
+                <Camera className="h-10 w-10 mb-2 opacity-60" />
+                <span className="text-xs font-bold">Image temporairement indisponible — utilisez les indices !</span>
+              </div>
+            ) : (
+              <Image
+                src={challenge.imageUrl}
+                alt="Photo Mystère"
+                fill
+                sizes="(max-width: 768px) 100vw, 448px"
+                className="object-cover"
+                onError={() => setImgError(true)}
+              />
+            )}
 
             {/* Grille de 16 tuiles masquantes */}
             <div className="absolute inset-0 grid grid-cols-4 grid-rows-4">
@@ -162,12 +177,12 @@ export default function MysteryPhotoPage() {
                 return (
                   <div
                     key={i}
-                    onClick={() => !isUnveiled && handleUnveilTile()}
+                    onClick={() => !isUnveiled && handleUnveilTile(i)}
                     className={cn(
-                      "transition-all duration-500 border border-white/20 flex items-center justify-center font-bold text-xs select-none touch-manipulation",
+                      "transition-all duration-300 border border-white/20 flex items-center justify-center font-bold text-xs select-none touch-manipulation",
                       isUnveiled
                         ? "bg-transparent opacity-0 pointer-events-none"
-                        : "bg-koburou-green-900/95 text-koburou-gold-300 hover:bg-koburou-green-800 active:bg-koburou-green-700 cursor-pointer shadow-inner backdrop-blur-sm"
+                        : "bg-koburou-green-900/95 text-koburou-gold-300 hover:bg-koburou-green-800 active:bg-koburou-green-700 cursor-pointer shadow-inner"
                     )}
                   >
                     {!isUnveiled && <Eye className="h-4 w-4 opacity-40" />}
@@ -185,7 +200,7 @@ export default function MysteryPhotoPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={handleUnveilTile}
+                onClick={() => handleUnveilTile()}
                 className="text-xs font-bold gap-1"
                 leftIcon={<Eye className="h-3.5 w-3.5" />}
               >

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { PARAKOU_LOCATIONS, ExplorePlace } from "@/lib/explore/locations-data";
@@ -48,26 +48,34 @@ export default function ExplorePage() {
   const [discoveredIds, setDiscoveredIds] = useState<string[]>(["loc-01"]); // Monument Kobourou découvert par défaut pour onboarding
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsActive, setGpsActive] = useState(false);
+  const [gpsMessage, setGpsMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("koburou_discovered_places");
-    if (saved) {
-      try {
-        setDiscoveredIds(JSON.parse(saved));
-      } catch (e) {}
+    try {
+      const saved = window.localStorage.getItem("koburou_discovered_places");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setDiscoveredIds(parsed);
+      }
+    } catch {
+      // Navigation privée ou localStorage indisponible
     }
   }, []);
 
-  const handleOpenLocation = (loc: ExplorePlace) => {
+  const handleOpenLocation = useCallback((loc: ExplorePlace) => {
     setSelectedLocation(loc);
     setIsModalOpen(true);
-  };
+  }, []);
 
-  const handleUnlockSuccess = async (locationId: string, points: number) => {
+  const handleUnlockSuccess = useCallback(async (locationId: string, points: number) => {
     if (!discoveredIds.includes(locationId)) {
       const updated = [...discoveredIds, locationId];
       setDiscoveredIds(updated);
-      localStorage.setItem("koburou_discovered_places", JSON.stringify(updated));
+      try {
+        window.localStorage.setItem("koburou_discovered_places", JSON.stringify(updated));
+      } catch {
+        // Ignorer si stockage plein/privé
+      }
 
       // Mettre à jour l'XP du profil
       if (profile) {
@@ -76,11 +84,12 @@ export default function ExplorePage() {
         });
       }
     }
-  };
+  }, [discoveredIds, profile, updateProfile]);
 
   const handleToggleGPS = () => {
+    setGpsMessage(null);
     if (!gpsActive) {
-      if (navigator.geolocation) {
+      if (typeof navigator !== "undefined" && navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             setUserCoords({
@@ -89,10 +98,15 @@ export default function ExplorePage() {
             });
             setGpsActive(true);
           },
-          (err) => {
-            alert("Impossible d'accéder au GPS. Vous pouvez explorer les lieux et énigmes sans géolocalisation.");
-          }
+          () => {
+            setGpsMessage(
+              "Géolocalisation indisponible. Vous pouvez continuer librement via les énigmes culturelles et QR codes !"
+            );
+          },
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
         );
+      } else {
+        setGpsMessage("Votre navigateur ne prend pas en charge le GPS. Utilisez les énigmes culturelles !");
       }
     } else {
       setUserCoords(null);
@@ -109,8 +123,12 @@ export default function ExplorePage() {
     { id: "nature", label: "Nature & Forêts" },
   ];
 
-  const filteredLocations = PARAKOU_LOCATIONS.filter(
-    (loc) => selectedCategory === "all" || loc.category === selectedCategory
+  const filteredLocations = useMemo(
+    () =>
+      PARAKOU_LOCATIONS.filter(
+        (loc) => selectedCategory === "all" || loc.category === selectedCategory
+      ),
+    [selectedCategory]
   );
 
   const discoveryPercentage = Math.round(
@@ -217,6 +235,19 @@ export default function ExplorePage() {
           </div>
         </div>
       </div>
+
+      {/* MESSAGE GPS INLINE NON BLOQUANT */}
+      {gpsMessage && (
+        <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-3">
+          <span>{gpsMessage}</span>
+          <button
+            onClick={() => setGpsMessage(null)}
+            className="font-bold text-amber-800 hover:underline flex-shrink-0"
+          >
+            Fermer
+          </button>
+        </div>
+      )}
 
       {/* VUE CARTE OU VUE LISTE */}
       {viewMode === "map" ? (

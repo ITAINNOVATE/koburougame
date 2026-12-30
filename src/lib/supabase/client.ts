@@ -1,4 +1,7 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+let browserClient: SupabaseClient | null = null;
 
 export function getSupabaseEnv() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -16,11 +19,25 @@ export function isSupabaseConfigured(): boolean {
     Boolean(supabaseUrl) &&
     Boolean(supabaseKey) &&
     !supabaseUrl.includes("koburou-parakou-demo") &&
-    !supabaseUrl.includes("your-project")
+    !supabaseUrl.includes("your-project") &&
+    !supabaseUrl.includes("placeholder.supabase.co")
   );
 }
 
-export function createClient() {
+export function createClient(): SupabaseClient {
+  if (typeof window !== "undefined" && browserClient) {
+    return browserClient;
+  }
+
   const { supabaseUrl, supabaseKey } = getSupabaseEnv();
-  return createBrowserClient(supabaseUrl, supabaseKey);
+  const safeUrl = supabaseUrl || "https://placeholder.supabase.co";
+  const safeKey = supabaseKey || "placeholder-anon-key";
+
+  const client = createBrowserClient(safeUrl, safeKey);
+
+  if (typeof window !== "undefined") {
+    browserClient = client;
+  }
+
+  return client;
 }

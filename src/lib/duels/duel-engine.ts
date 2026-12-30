@@ -31,8 +31,25 @@ export interface LiveDuel {
   createdAt: string;
 }
 
-// Magasin en mémoire des duels actifs (partagé sur le serveur)
+// Magasin en mémoire des duels actifs (partagé sur le serveur) avec purge automatique anti-fuite RAM
 export const ACTIVE_DUELS: Map<string, LiveDuel> = new Map();
+const DUEL_TTL_MS = 60 * 60 * 1000; // 1 heure
+const MAX_ACTIVE_DUELS = 200;
+
+function pruneExpiredDuels() {
+  const now = Date.now();
+  for (const [id, duel] of ACTIVE_DUELS.entries()) {
+    const age = now - new Date(duel.createdAt).getTime();
+    if (age > DUEL_TTL_MS) {
+      ACTIVE_DUELS.delete(id);
+    }
+  }
+  while (ACTIVE_DUELS.size > MAX_ACTIVE_DUELS) {
+    const oldestKey = ACTIVE_DUELS.keys().next().value;
+    if (!oldestKey) break;
+    ACTIVE_DUELS.delete(oldestKey);
+  }
+}
 
 // Générateur de code à 6 caractères (ex: KOB-742)
 export function generateInviteCode(): string {
@@ -47,7 +64,8 @@ export function createDuel(creator: {
   avatar_url: string;
   district: string;
 }): LiveDuel {
-  const duelId = `duel-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+  pruneExpiredDuels();
+  const duelId = `duel-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   const inviteCode = generateInviteCode();
 
   // Sélection de 4 questions variées sur Parakou avec options mélangées

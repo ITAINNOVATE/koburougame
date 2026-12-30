@@ -35,11 +35,17 @@ export default function LeaderboardPage() {
   const [schoolData, setSchoolData] = useState<SchoolRank[]>([]);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function fetchLeaderboard() {
       setIsLoading(true);
       try {
-        const res = await fetch(`/api/leaderboard?type=${activeTab}&period=${period}`);
+        const res = await fetch(`/api/leaderboard?type=${activeTab}&period=${period}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
+        if (controller.signal.aborted) return;
 
         if (activeTab === "individual") {
           setIndividualData(json.data || []);
@@ -48,14 +54,21 @@ export default function LeaderboardPage() {
         } else if (activeTab === "school") {
           setSchoolData(json.data || []);
         }
-      } catch (err) {
-        console.error("Erreur chargement classements:", err);
+      } catch (err: any) {
+        if (err?.name !== "AbortError") {
+          console.error("Erreur chargement classements:", err);
+        }
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     }
 
     fetchLeaderboard();
+    return () => {
+      controller.abort();
+    };
   }, [activeTab, period]);
 
   const topThree = individualData.slice(0, 3);

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { DuelLobby } from "@/components/duels/DuelLobby";
@@ -22,36 +22,72 @@ export default function ActiveDuelRoomPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const inFlightRef = useRef(false);
+  const shouldStopPollingRef = useRef(false);
 
-  const fetchDuelState = async () => {
-    try {
-      const res = await fetch(`/api/duels/state?duelId=${duelId}&userId=${currentUserId}`);
-      const data = await res.json();
-      if (data.success && data.duel) {
-        setDuelState(data.duel);
-      } else {
-        setError(data.error || "Partie de duel introuvable.");
+  const fetchDuelState = useCallback(
+    async (signal?: AbortSignal) => {
+      if (inFlightRef.current || shouldStopPollingRef.current) return;
+      if (typeof document !== "undefined" && document.hidden) return;
+
+      inFlightRef.current = true;
+      try {
+        const res = await fetch(
+          `/api/duels/state?duelId=${encodeURIComponent(duelId)}&userId=${encodeURIComponent(currentUserId)}`,
+          { signal }
+        );
+        const data = await res.json();
+        if (data.success && data.duel) {
+          setDuelState(data.duel);
+          if (data.duel.status === "finished") {
+            shouldStopPollingRef.current = true;
+            if (pollIntervalRef.current) {
+              clearInterval(pollIntervalRef.current);
+              pollIntervalRef.current = null;
+            }
+          }
+        } else {
+          shouldStopPollingRef.current = true;
+          setError(data.error || "Partie de duel introuvable.");
+          if (pollIntervalRef.current) {
+            clearInterval(pollIntervalRef.current);
+            pollIntervalRef.current = null;
+          }
+        }
+      } catch (e: any) {
+        if (e?.name !== "AbortError") {
+          console.error(e);
+        }
+      } finally {
+        inFlightRef.current = false;
+        setIsLoading(false);
       }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+    [duelId, currentUserId]
+  );
 
   useEffect(() => {
-    fetchDuelState();
+    shouldStopPollingRef.current = false;
+    const controller = new AbortController();
 
-    // Polling régulier pour synchronisation temps réel
+    fetchDuelState(controller.signal);
+
+    // Polling intelligent : s'arrête dès fin de partie/erreur et se met en pause si l'onglet est masqué
     pollIntervalRef.current = setInterval(() => {
-      fetchDuelState();
-    }, 1500);
+      if (!shouldStopPollingRef.current) {
+        fetchDuelState(controller.signal);
+      }
+    }, 1800);
 
     return () => {
-      if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+      controller.abort();
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
     };
-  }, [duelId, currentUserId]);
+  }, [fetchDuelState]);
 
   const handleAnswerSubmit = async (selectedOptionId: string, timeTaken: number) => {
     try {
@@ -69,6 +105,13 @@ export default function ActiveDuelRoomPage() {
       if (data.success) {
         if (data.duel) {
           setDuelState(data.duel);
+          if (data.duel.status === "finished") {
+            shouldStopPollingRef.current = true;
+            if (pollIntervalRef.current) {
+              clearInterval(pollIntervalRef.current);
+              pollIntervalRef.current = null;
+            }
+          }
         }
         // Si duel terminé, mettre à jour le profil du joueur
         if (data.duel?.status === "finished" && profile) {
@@ -103,7 +146,9 @@ export default function ActiveDuelRoomPage() {
         <Card className="max-w-md w-full text-center p-6">
           <AlertCircle className="h-10 w-10 text-red-500 mx-auto mb-2" />
           <CardTitle>Salon Introuvable</CardTitle>
-          <p className="text-xs text-gray-500 mt-2 mb-4">{error || "Cette partie n'existe plus ou est expirée."}</p>
+          <p className="text-xs text-gray-500 mt-2 mb-4">
+            {error || "Cette partie n'existe plus ou est expirée."}
+          </p>
           <Button variant="primary" size="sm" onClick={() => router.push("/duels")}>
             Retourner aux Duels
           </Button>

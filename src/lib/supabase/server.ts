@@ -17,15 +17,18 @@ export function isServerSupabaseConfigured(): boolean {
     Boolean(supabaseUrl) &&
     Boolean(supabaseKey) &&
     !supabaseUrl.includes("koburou-parakou-demo") &&
-    !supabaseUrl.includes("your-project")
+    !supabaseUrl.includes("your-project") &&
+    !supabaseUrl.includes("placeholder.supabase.co")
   );
 }
 
 export async function createServerSupabaseClient() {
   const cookieStore = await cookies();
   const { supabaseUrl, supabaseKey } = getServerSupabaseEnv();
+  const safeUrl = supabaseUrl || "https://placeholder.supabase.co";
+  const safeKey = supabaseKey || "placeholder-anon-key";
 
-  return createServerClient(supabaseUrl, supabaseKey, {
+  return createServerClient(safeUrl, safeKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

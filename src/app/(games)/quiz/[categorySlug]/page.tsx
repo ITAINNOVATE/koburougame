@@ -27,27 +27,10 @@ export default function ActiveQuizPage() {
     category ? getClientQuestionsForCategory(categorySlug) : []
   );
 
-  useEffect(() => {
-    if (!category) return;
-    let cancelled = false;
-    fetch(`/api/quiz/questions?categorySlug=${encodeURIComponent(categorySlug)}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (!cancelled && Array.isArray(data.questions) && data.questions.length > 0) {
-          setQuestions(data.questions);
-        }
-      })
-      .catch(() => {
-        // Fallback local conservé
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [category, categorySlug]);
-
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [isValidating, setIsValidating] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [validationResult, setValidationResult] = useState<{
     isCorrect: boolean;
     correctOptionId: string;
@@ -58,6 +41,35 @@ export default function ActiveQuizPage() {
     speedBonus: number;
   } | null>(null);
 
+  // Ref pour savoir si le joueur a déjà commencé à interagir (évite d'écraser les questions en plein jeu)
+  const hasInteractedRef = useRef(false);
+
+  useEffect(() => {
+    if (!category) return;
+    const controller = new AbortController();
+    fetch(`/api/quiz/questions?categorySlug=${encodeURIComponent(categorySlug)}`, {
+      signal: controller.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (
+          !controller.signal.aborted &&
+          !hasInteractedRef.current &&
+          data &&
+          Array.isArray(data.questions) &&
+          data.questions.length > 0
+        ) {
+          setQuestions(data.questions);
+        }
+      })
+      .catch(() => {
+        // Fallback local instantané déjà affiché
+      });
+    return () => {
+      controller.abort();
+    };
+  }, [category, categorySlug]);
+
   // Chronomètre
   const [timeLeft, setTimeLeft] = useState(20);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -67,7 +79,7 @@ export default function ActiveQuizPage() {
   const [sessionScore, setSessionScore] = useState(0);
   const [correctAnswersCount, setCorrectAnswersCount] = useState(0);
   const [isSessionComplete, setIsSessionComplete] = useState(false);
-  const [sessionStartTime] = useState<number>(Date.now());
+  const sessionStartTimeRef = useRef<number>(Date.now());
   const [totalSessionDuration, setTotalSessionDuration] = useState(0);
 
   const currentQuestion = questions[currentIndex];
@@ -97,25 +109,26 @@ export default function ActiveQuizPage() {
 
   // Si le temps expire avant de répondre
   const handleTimeout = () => {
-    if (!selectedOptionId && currentQuestion) {
-      // Si aucune option sélectionnée, choisir arbitrairement la première fausse pour déclencher l'explication
-      handleValidate(currentQuestion.options[0]?.id || "", true);
-    } else if (selectedOptionId) {
-      handleValidate(selectedOptionId, true);
-    }
+    if (!currentQuestion) return;
+    hasInteractedRef.current = true;
+    handleValidate(selectedOptionId || undefined, true);
   };
 
   const handleSelectOption = (optionId: string) => {
     if (validationResult || isValidating) return;
+    hasInteractedRef.current = true;
+    setValidationError(null);
     setSelectedOptionId(optionId);
   };
 
   const handleValidate = async (optionToValidate?: string, isTimeOut = false) => {
-    const chosenOptionId = optionToValidate || selectedOptionId;
-    if (!chosenOptionId || !currentQuestion || isValidating || validationResult) return;
+    const chosenOptionId = optionToValidate ?? selectedOptionId ?? undefined;
+    if ((!chosenOptionId && !isTimeOut) || !currentQuestion || isValidating || validationResult) return;
 
+    hasInteractedRef.current = true;
     if (timerRef.current) clearInterval(timerRef.current);
     setIsValidating(true);
+    setValidationError(null);
 
     const timeTaken = Math.max(
       Math.round((Date.now() - questionStartTimeRef.current) / 1000),
@@ -130,10 +143,18 @@ export default function ActiveQuizPage() {
           questionId: currentQuestion.id,
           selectedOptionId: chosenOptionId,
           timeTakenSeconds: isTimeOut ? currentQuestion.timeLimitSeconds : timeTaken,
+          isTimeout: isTimeOut,
         }),
       });
 
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
       const data = await res.json();
+      if (data.error) {
+        throw new Error(data.error);
+      }
 
       setValidationResult(data);
 
@@ -143,6 +164,9 @@ export default function ActiveQuizPage() {
       }
     } catch (err) {
       console.error("Erreur validation:", err);
+      setValidationError(
+        "Connexion momentanément instable. Cliquez sur « Valider ma réponse » pour réessayer."
+      );
     } finally {
       setIsValidating(false);
     }
@@ -152,10 +176,14 @@ export default function ActiveQuizPage() {
     if (currentIndex + 1 < questions.length) {
       setSelectedOptionId(null);
       setValidationResult(null);
+      setValidationError(null);
       setCurrentIndex((prev) => prev + 1);
     } else {
       // Fin de partie !
-      const durationSeconds = Math.round((Date.now() - sessionStartTime) / 1000);
+      const durationSeconds = Math.max(
+        Math.round((Date.now() - sessionStartTimeRef.current) / 1000),
+        1
+      );
       setTotalSessionDuration(durationSeconds);
 
       try {
@@ -192,9 +220,12 @@ export default function ActiveQuizPage() {
   };
 
   const handleRetry = () => {
+    hasInteractedRef.current = false;
+    sessionStartTimeRef.current = Date.now();
     setCurrentIndex(0);
     setSelectedOptionId(null);
     setValidationResult(null);
+    setValidationError(null);
     setSessionScore(0);
     setCorrectAnswersCount(0);
     setIsSessionComplete(false);
@@ -317,6 +348,14 @@ export default function ActiveQuizPage() {
                 );
               })}
             </div>
+
+            {/* ERREUR RÉSEAU SI VALIDATION ÉCHOUÉE */}
+            {validationError && !validationResult && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                <span>{validationError}</span>
+              </div>
+            )}
 
             {/* BOUTON DE VALIDATION (SI PAS ENCORE VALIDÉ) */}
             {!validationResult && (

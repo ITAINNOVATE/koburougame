@@ -2,36 +2,49 @@ import { NextResponse } from "next/server";
 import { getAllAdminQuestions } from "@/lib/admin/admin-store";
 import { getResourceById } from "@/lib/admin/resources-store";
 import { createServerSupabaseClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
+import { withTimeout } from "@/lib/supabase/timeout";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { questionId, selectedOptionId, timeTakenSeconds } = body;
+    const { questionId, selectedOptionId, timeTakenSeconds, isTimeout } = body;
 
-    if (!questionId || !selectedOptionId) {
+    if (!questionId || (!selectedOptionId && !isTimeout)) {
       return NextResponse.json(
         { error: "Paramètres questionId et selectedOptionId obligatoires." },
         { status: 400 }
       );
     }
 
-    // 1. Validation serveur directe sur Supabase si ID UUID
+    const timedOutWithoutAnswer = Boolean(isTimeout && !selectedOptionId);
+
+    // 1. Validation serveur directe sur Supabase si ID UUID (avec timeout 2,5s)
     if (isServerSupabaseConfigured() && /^[0-9a-f-]{36}$/i.test(questionId)) {
       try {
         const supabase = await createServerSupabaseClient();
-        const { data: qRow, error } = await supabase
-          .from("questions")
-          .select(
-            "id, explanation, points, time_limit_seconds, source_reference, quiz_resources(title, file_url, external_url), question_options(id, option_text, is_correct)"
-          )
-          .eq("id", questionId)
-          .single();
+        const { data: qRow, error } = await withTimeout(
+          supabase
+            .from("questions")
+            .select(
+              "id, explanation, points, time_limit_seconds, source_reference, quiz_resources(title, file_url, external_url), question_options(id, option_text, is_correct)"
+            )
+            .eq("id", questionId)
+            .single(),
+          2500
+        );
 
         if (!error && qRow) {
-          const opts = (qRow.question_options as Array<{ id: string; option_text: string; is_correct: boolean }>) || [];
+          const opts =
+            (qRow.question_options as Array<{
+              id: string;
+              option_text: string;
+              is_correct: boolean;
+            }>) || [];
           const correctOption = opts.find((o) => o.is_correct);
-          const selectedOption = opts.find((o) => o.id === selectedOptionId);
-          const isCorrect = !!selectedOption?.is_correct;
+          const selectedOption = selectedOptionId
+            ? opts.find((o) => o.id === selectedOptionId)
+            : undefined;
+          const isCorrect = !timedOutWithoutAnswer && Boolean(selectedOption?.is_correct);
 
           const basePoints = Number(qRow.points || 50);
           const timeLimit = Number(qRow.time_limit_seconds || 20);
@@ -46,7 +59,9 @@ export async function POST(request: Request) {
             }
           }
 
-          const linkedRes = qRow.quiz_resources as { title?: string; file_url?: string; external_url?: string } | null;
+          const linkedRes = qRow.quiz_resources as
+            | { title?: string; file_url?: string; external_url?: string }
+            | null;
 
           return NextResponse.json({
             isCorrect,
@@ -60,7 +75,7 @@ export async function POST(request: Request) {
           });
         }
       } catch {
-        // Fallback local
+        // Fallback local si Supabase lent ou indisponible
       }
     }
 
@@ -75,9 +90,11 @@ export async function POST(request: Request) {
     }
 
     const correctOption = question.options.find((opt) => opt.isCorrect);
-    const selectedOption = question.options.find((opt) => opt.id === selectedOptionId);
+    const selectedOption = selectedOptionId
+      ? question.options.find((opt) => opt.id === selectedOptionId)
+      : undefined;
 
-    const isCorrect = !!selectedOption?.isCorrect;
+    const isCorrect = !timedOutWithoutAnswer && Boolean(selectedOption?.isCorrect);
 
     let pointsEarned = 0;
     let speedBonus = 0;
@@ -85,7 +102,10 @@ export async function POST(request: Request) {
     if (isCorrect) {
       pointsEarned = question.basePoints;
 
-      if (typeof timeTakenSeconds === "number" && timeTakenSeconds < question.timeLimitSeconds / 2) {
+      if (
+        typeof timeTakenSeconds === "number" &&
+        timeTakenSeconds < question.timeLimitSeconds / 2
+      ) {
         speedBonus = Math.round(question.basePoints * 0.25);
         pointsEarned += speedBonus;
       }
